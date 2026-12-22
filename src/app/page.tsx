@@ -5,8 +5,8 @@ import { getJsonLd } from "@/lib/seo";
 export default function Home() {
   return (
     <>
-      <JsonLd data={getJsonLd()} />
-      <HomePage />
+      <JsonLd data={getJsonLd("tr")} />
+      <HomePage locale="tr" />
     </>
   );
 }

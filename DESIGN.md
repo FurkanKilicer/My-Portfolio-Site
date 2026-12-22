@@ -1,0 +1,89 @@
+# Design: the lawn
+
+One world, seen from above. The lawn is in the middle and every page lies on one side of it. Opening a page pans the camera there; the lawn stays in view as a strip and its toys become the menu.
+
+The way it navigates is inspired by kiabai.me. The world, objects, code and content are our own.
+
+## Navigation
+
+| Page | Where | Scrolls |
+| --- | --- | --- |
+| Projects (each one), Architecture | left | down |
+| Expertise, Contact | right | down |
+| About | above | sideways |
+| All projects, Experience | below | sideways |
+
+- On phones there is no room beside a page: everything except About goes below the lawn, and pages scroll down.
+- Below 688 px of height, sideways pages scroll down too.
+- There are no scrollbars. While a page goes on, a button on its edge says which way (`panels/Room.tsx`); after the first scroll only its arrow stays, and at the end it goes. On a phone nothing floats over the text: that button goes at the first scroll, the back button scrolls away, and on About so do language and theme. The lawn strip is always there to go back.
+- The URL hash is the open page, so links and browser Back work. Escape, the back button and a click on the strip's grass return to the lawn.
+- Two pages on the same side swap in place; nothing pans.
+
+## Motion
+
+| Moment | What moves | Timing |
+| --- | --- | --- |
+| Hover a toy | The name grows over, the toy's name is mown | about 0.4 s |
+| Open | The world pans (`.world`, one transform) | 950 ms ease-in-out |
+| | Toys move into the strip | tied to the pan, same start and end |
+| | Page content rises 20 px, 50 ms apart, at most 5 steps | from 600 ms |
+| Swap | Old page fades, new content rises | 160 ms, from 90 ms |
+| Close | Same path back | same |
+| Theme | New theme opens as a circle from its button | 700 ms ease-in-out |
+
+Reduced motion: no pan, no wind, no theme circle, content only fades.
+
+## Colour and type
+
+Archivo, one variable family; its width axis makes headings wide. The file (`src/app/fonts/archivo.woff2`, 44 KB) holds only ASCII, the letters of Turkish, â î û é, and common punctuation. For other letters make it again from Google's `Archivo[wdth,wght].ttf` with the npm package `subset-font`: `wght` 400-850, `wdth` 100-125, target `woff2`. Architecture parts keep their colours everywhere (host blue, catalog orange, cart yellow, dashboard green). Dark theme is night on the lawn, with fireflies. The theme follows the system live; the button overrides it for the current tab until the system changes.
+
+## Grass
+
+All of it is in the shaders at the top of `lawn/scene.ts`. Blades grow in patches that lean the same way and share a tint (`patchAt`); wind crosses in long waves that bend the blades and light their tips together (`windAt`). Letters are mown, with a shadow along their edge (`mownAt`), and blades that would fall over a letter are kept short. Colours, each as day and night: `uRoot`, `uCool`, `uWarm`, `uTip`, `uMown`.
+
+A version with a design canvas instead of grass is on the local branch `yedek/tuval-surumu`; the lawn before this grass is on `yedek/cimenli-surum`.
+
+## Changing things
+
+| To change | Edit |
+| --- | --- |
+| A toy's shape | its part of `scripts/toys/`, then `node scripts/toys/make.mjs` |
+| Where toys lie, which side a page is on, strip size | `src/components/lawn/items.ts` |
+| Order in the strip | `ORDER` in `src/components/lawn/scene.ts` |
+| Page content | `src/locales/{tr,en}.json` |
+| Page layout | `src/components/panels/` |
+| Pan speed and easing | `.world` in `src/app/globals.css` (keep `.room`'s delay equal to it; the toys follow by themselves) |
+
+About is one long row: badge, introduction, contact, work and education, photos on a washing line, films. The photos and the CV link are placeholders filled from `panels/about-data.ts`. The film posters (`public/about/films/`) are the official ones and belong to their studios.
+
+The page starts with a name badge on a lanyard (`panels/Badge.tsx`, photo in `public/furkan.webp`). A small rope simulation, no library, lets it fall in, swing, stretch and be thrown; a click turns it to a QR code (`public/contact-qr.svg`) that saves the contact. If phone or email change, that file has to be made again.
+
+The contact tiles are glass (`.glass`). Glass only shows over something, so three circles in the toy colours sit behind them (`.glass-shapes`). Use it there only. Under the pointer a tile fills with the colour of the shape behind it (`.flood`).
+
+Experience is the stump from the lawn, cut open (`panels/Experience.tsx`). The trunk stays in place while the jobs pass beside it, without boxes. Its rings are to scale: time runs from the heart to the bark, a job is as thick as it was long, and a job held beside another one takes a slice. The job being read is painted; clicking a ring goes to its job. The drawing follows `from` and `to` in the locales; raise the current job's `to` when a new year starts.
+
+Expertise is the toolbox from the lawn (`panels/Expertise.tsx`): a drawer for every group, and the group being read has its drawer open. Tools are logos made of thick plastic, from `public/tools.svg`; colours and names are in `panels/expertise-data.ts`. A tool that appears in a project's `stack` can be picked and shows up to five of those projects.
+
+Projects is the crate from the lawn (`panels/Projects.tsx`) with a sleeve for every project. Projects pass beside it grouped by the year they ended, read from `period` ("2024 — Present" has no end and comes first); a year has one of the crate's five colours, and its sleeves are painted while it is read. The project under the pointer rises in the crate and beside it; clicking a sleeve goes to it. The first of a year is large: one with a `mobile` picture if there is one, confidential work comes last. Project pages use the same colours, show the stack as plastic logos and end with the next project in the crate.
+
+Architecture is the stack of blocks from the lawn (`panels/Architecture.tsx`): the same six blocks rebuild themselves into the architecture being read. Texts are `architecture.steps` in the locales; where the blocks lie in every step is `PLACES`, in the same order. To add a step, add one to both locales and to `PLACES`. The App Router step describes this site; keep it true when the site changes.
+
+Contact is the mailbox from the lawn (`panels/Contact.tsx`) and a letter to write. The flag goes up once there is text; posting drops an envelope in the slot and opens the visitor's own mail app with the letter in it. The site itself sends and stores nothing.
+
+The toys are sculpted by `scripts/toys`: the character in `mascot.mjs` (colours in `COLOURS`, hair in `LOCKS`), the rest in `things.mjs`. Run `node scripts/toys/make.mjs` after a change to rewrite `public/toys.bin` (all six, about 210 KB). Their soft shadows are painted into the colours, and points that flat faces do not need are left out. Each toy is one mesh and they share one material, so all six cost less to draw than the old ones made of loose blocks. Only the eyes are made in the browser (`lawn/toys.ts`), because they follow the pointer.
+
+## Search
+
+- Turkish is `/`, English is `/en`. The language button changes the address without loading anything; who chose English before is sent from `/` to `/en`.
+- Titles and descriptions are `meta` in the locales; the rest of the metadata and the structured data are in `src/lib/seo.ts`.
+- The questions on the Contact page (`contact.faq` in the locales) are also the FAQ structured data. Keep them true: search and AI assistants quote them.
+- `/llms.txt` is the site as plain text for language models, made from the English locale.
+
+## Performance
+
+- Closed pages are not laid out (`content-visibility: hidden` on `.room`); a page is when it opens, and on a phone only the parts near the screen. A page makes its project pictures on the first visit to it.
+- The lawn sets itself up in small steps with a pause between them (`breathe` in `scene.ts`), so a phone stays responsive. The toys share one material.
+- Three.js loads after the page, when the browser is idle. Without WebGL, or with data saver on, the same links work on a plain green lawn.
+- On a computer drawing drops to 30 fps after 5 idle seconds. On a phone the wind dies down after 2 seconds without a touch and drawing stops until the next one. Nothing is drawn in a hidden tab. Slow devices get fewer blades of grass.
+- Project pictures load on the first visit to a page that shows them.
+- Projects are shown on a laptop and a phone drawn in CSS (`panels/Devices.tsx`). Pictures: `public/products/web/` (1440 x 760 page) and `public/products/mobile/` (390 x 800 page plus 44 px on top for the status bar), set per project as `image` and `mobile` in the locales. No `mobile`: laptop only. `overlay`: confidential, both screens blank.

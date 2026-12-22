@@ -1,79 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Geist,
-  Geist_Mono,
-  IBM_Plex_Sans,
-  Newsreader,
-  Outfit,
-  Source_Sans_3,
-  Syne,
-} from "next/font/google";
-import { Providers } from "@/components/Providers";
+import localFont from "next/font/local";
 import { getMetadata } from "@/lib/seo";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin", "latin-ext"],
+// One small file: ASCII, the Turkish letters and common punctuation, weights 400-850, widths 100-125% (DESIGN.md says how to remake it).
+const archivo = localFont({
+  src: "./fonts/archivo.woff2",
+  variable: "--font-archivo",
+  weight: "400 850",
+  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
-
-const sourceSans = Source_Sans_3({
-  variable: "--font-source-sans",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
-
-export const metadata: Metadata = getMetadata();
+export const metadata: Metadata = getMetadata("tr");
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
-  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6eae5" },
+    { media: "(prefers-color-scheme: dark)", color: "#11171c" },
+  ],
+  colorScheme: "light dark",
 };
 
-const themeScript = `
+// Runs before paint so theme and locale never flash. The address decides the language; who chose English before goes to /en. The theme is the system's, unless switched in this tab.
+const bootScript = `
 try {
-  const theme = localStorage.getItem("theme");
-  if (theme === "light") document.documentElement.classList.remove("dark");
-  else document.documentElement.classList.add("dark");
-  const locale = localStorage.getItem("locale");
-  document.documentElement.lang = locale === "en" ? "en" : "tr";
-  const font = localStorage.getItem("font");
-  document.documentElement.dataset.font =
-    font === "editorial" || font === "outfit" || font === "syne" || font === "geist" || font === "plex"
-      ? font
-      : "plex";
+  if ((sessionStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark") document.documentElement.classList.add("dark");
+  const english = /^\\/en\\/?$/.test(location.pathname);
+  const chosen = localStorage.getItem("locale") === "en";
+  document.documentElement.lang = english || (chosen && location.pathname !== "/") ? "en" : "tr";
+  if (chosen && location.pathname === "/") location.replace("/en" + location.search + location.hash);
 } catch {}
 `;
 
@@ -81,15 +37,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      data-font="plex"
-      className={`${geistSans.variable} ${geistMono.variable} ${plexSans.variable} ${outfit.variable} ${newsreader.variable} ${sourceSans.variable} ${syne.variable} dark h-full antialiased`}
+      className={`${archivo.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* The site has its own dark mode; the Dark Reader extension stays out, or it breaks hydration. */}
+        <meta name="darkreader-lock" />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body className="min-h-full bg-background font-sans text-foreground">
-        <Providers>{children}</Providers>
+      <body>
+        {children}
       </body>
     </html>
   );

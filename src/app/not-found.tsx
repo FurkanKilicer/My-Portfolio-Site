@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Sayfa bulunamadı",
   description: "Bu adres sitede yok. Ana sayfadan ürünlere veya iletişime geçebilirsiniz.",
   robots: { index: false, follow: true },
-  alternates: { canonical: "/" },
+  alternates: {},
 };
 
 export default function NotFound() {
