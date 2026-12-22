@@ -3,7 +3,7 @@ import { NotFoundPage } from "@/components/NotFoundPage";
 
 export const metadata: Metadata = {
   title: "Sayfa bulunamadı",
-  description: "Bu adres sitede yok. Ana sayfadan ürünlere veya iletişime geçebilirsiniz.",
+  description: "Bu adres sitede yok. Ana sayfadan devam edebilirsin.",
   robots: { index: false, follow: true },
   alternates: {},
 };

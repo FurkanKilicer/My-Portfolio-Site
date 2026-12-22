@@ -2,18 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/Header";
-import { LAWN_ITEMS, RIM, STRIP, sideOf } from "@/components/lawn/items";
+import { LAWN_ITEMS, STRIP_SIZES, sideOf } from "@/components/lawn/items";
 import { Lawn } from "@/components/lawn/Lawn";
 import { closePanel, useNarrow, usePanel } from "@/components/lawn/usePanel";
 import { Rooms } from "@/components/panels/Rooms";
 import { PageLocale, useI18n } from "@/i18n/LanguageProvider";
 import type { Locale } from "@/i18n/config";
-
-const STRIP_SIZES = {
-  "--rim": `${RIM}px`,
-  "--strip-x": `max(${STRIP.x.share * 100}vw, ${STRIP.x.min}px)`,
-  "--strip-y": `max(${STRIP.y.share * 100}dvh, ${STRIP.y.min}px)`,
-} as React.CSSProperties;
 
 /** The lawn with a page on each side of it. Opening one pans the whole world, like a camera. */
 export function HomePage({ locale }: { locale: Locale }) {

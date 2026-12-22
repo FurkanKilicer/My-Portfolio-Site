@@ -31,6 +31,13 @@ export const RIM = 14;
 /** How much of the screen the lawn keeps while a page is open: a share of it, but at least `min` px. */
 export const STRIP = { x: { share: 0.15, min: 128 }, y: { share: 0.17, min: 136 } };
 
+/** The same sizes for the stylesheet. */
+export const STRIP_SIZES = {
+  "--rim": `${RIM}px`,
+  "--strip-x": `max(${STRIP.x.share * 100}vw, ${STRIP.x.min}px)`,
+  "--strip-y": `max(${STRIP.y.share * 100}dvh, ${STRIP.y.min}px)`,
+} as React.CSSProperties;
+
 /** A phone is too narrow for a strip beside the page, so those pages go below the lawn. */
 export const sideOf = (id: string, narrow: boolean): Side => {
   const side = SIDES[id] ?? "left";

@@ -8,10 +8,6 @@ const subscribe = (listener: () => void) => {
 
 export const usePanel = () => useSyncExternalStore(subscribe, () => window.location.hash.slice(1), () => "");
 
-export function openPanel(id: string) {
-  window.location.hash = id;
-}
-
 export function closePanel() {
   if (!window.location.hash) return;
   history.pushState(null, "", window.location.pathname + window.location.search);

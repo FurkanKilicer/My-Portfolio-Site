@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 const bootScript = `
 try {
   if ((sessionStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark") document.documentElement.classList.add("dark");
-  const english = /^\\/en\\/?$/.test(location.pathname);
+  const english = /^\\/en(\\/|$)/.test(location.pathname);
   const chosen = localStorage.getItem("locale") === "en";
   document.documentElement.lang = english || (chosen && location.pathname !== "/") ? "en" : "tr";
   if (chosen && location.pathname === "/") location.replace("/en" + location.search + location.hash);

@@ -1000,11 +1000,9 @@
   },
   "notFound": {
     "code": "404",
-    "label": "Sayfa bulunamadı",
-    "title": "Bu adres sitede yok.",
-    "summary": "Link eski olabilir veya yazım hatası vardır. Ana sayfadan ürünlere veya iletişime geçebilirsin.",
-    "home": "Ana sayfaya dön",
-    "contact": "İletişim"
+    "title": "Bu patika henüz biçilmedi.",
+    "summary": "Aradığın sayfa burada yok. Bir oyuncağa tıkla, seni doğru yere götürsün.",
+    "home": "Ana sayfaya dön"
   },
   "a11y": {
     "toggleTheme": "Temayı değiştir",

@@ -134,10 +134,21 @@ body {
   white-space: nowrap;
 }
 
+/* Names come with their toys. If those take too long, or scripts never run, the names come alone. */
+.lawn-label.is-waiting:not(:focus-visible) {
+  opacity: 0;
+  animation: label-alone 300ms ease 4s forwards;
+}
+@keyframes label-alone {
+  to {
+    opacity: 1;
+  }
+}
 /* The scene writes the transform once it runs. */
 .lawn-label.is-pinned {
   left: 0;
   top: 0;
+  animation: fade 500ms ease;
 }
 
 @media (min-width: 48rem) {

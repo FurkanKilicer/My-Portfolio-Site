@@ -72,6 +72,10 @@ Contact is the mailbox from the lawn (`panels/Contact.tsx`) and a letter to writ
 
 The toys are sculpted by `scripts/toys`: the character in `mascot.mjs` (colours in `COLOURS`, hair in `LOCKS`), the rest in `things.mjs`. Run `node scripts/toys/make.mjs` after a change to rewrite `public/toys.bin` (all six, about 210 KB). Their soft shadows are painted into the colours, and points that flat faces do not need are left out. Each toy is one mesh and they share one material, so all six cost less to draw than the old ones made of loose blocks. Only the eyes are made in the browser (`lawn/toys.ts`), because they follow the pointer.
 
+## 404
+
+The same lawn with 404 mown into it (`NotFoundPage.tsx`, `lost` in `Lawn.tsx`). The toys lead to their pages on the home page. Addresses under `/en` get it in English.
+
 ## Search
 
 - Turkish is `/`, English is `/en`. The language button changes the address without loading anything; who chose English before is sent from `/` to `/en`.

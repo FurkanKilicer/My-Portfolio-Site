@@ -1000,11 +1000,9 @@
   },
   "notFound": {
     "code": "404",
-    "label": "Page not found",
-    "title": "This path isn’t on the site.",
-    "summary": "The link may be outdated, or there might be a typo. Head home to browse products or get in touch.",
-    "home": "Back to home",
-    "contact": "Contact"
+    "title": "Nobody has mown this path yet.",
+    "summary": "The page you are looking for is not here. Pick a toy and it will take you somewhere real.",
+    "home": "Back to home"
   },
   "a11y": {
     "toggleTheme": "Toggle theme",
