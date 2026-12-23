@@ -54,7 +54,7 @@ A version with a design canvas instead of grass is on the local branch `yedek/tu
 | Page layout | `src/components/panels/` |
 | Pan speed and easing | `.world` in `src/app/globals.css` (keep `.room`'s delay equal to it; the toys follow by themselves) |
 
-About is one long row: badge, introduction, contact, work and education, photos on a washing line, films. The photos and the CV link are placeholders filled from `panels/about-data.ts`. The film posters (`public/about/films/`) are the official ones and belong to their studios.
+About is one long row: badge, introduction, contact, work and education, featured projects on a washing line, films. The projects are chosen in `panels/about-data.ts`; the CV link there is still a placeholder. The film posters (`public/about/films/`) are the official ones and belong to their studios.
 
 The page starts with a name badge on a lanyard (`panels/Badge.tsx`, photo in `public/furkan.webp`). A small rope simulation, no library, lets it fall in, swing, stretch and be thrown; a click turns it to a QR code (`public/contact-qr.svg`) that saves the contact. If phone or email change, that file has to be made again.
 

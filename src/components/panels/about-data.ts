@@ -1,10 +1,6 @@
 /*
- * The personal part of the About page. The CV and the photos are PLACEHOLDERS until they have real values:
- * put pictures in public/about/ and fill in the fields. Entries without an image show a sample
- * drawing marked "Örnek" / "Sample". Add or remove entries freely.
+ * The personal part of the About page. The CV is a PLACEHOLDER until it has a real value.
  */
-
-type Text = { tr: string; en: string };
 
 /** Example: "/furkan-kilicer-cv.pdf". While null, the CV tile says it is coming. */
 export const CV_URL: string | null = null;
@@ -17,7 +13,13 @@ export const LOGOS: Record<string, string> = {
   Nişantaşı: "/about/nisantasi.webp",
 };
 
-export const PHOTOS: { image?: string; caption?: Text }[] = [{}, {}, {}, {}];
+/** Projects on the washing line, by `slug`, with a 4:5 picture or a phone screenshot. The line is laid out for four. */
+export const FEATURED = [
+  { slug: "azerlotereya", image: "/products/mobile/azerlotereya.webp" },
+  { slug: "gain", image: "/products/mobile/gain.webp" },
+  { slug: "hyundai", image: "/about/hyundai.webp" },
+  { slug: "sansgroup", image: "/products/mobile/sansgroup.webp" },
+];
 
 /** `image`: poster, 2:3. Matrix is small (260 px wide); replace it when a larger one turns up. */
 export const FILMS = [

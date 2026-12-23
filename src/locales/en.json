@@ -945,9 +945,9 @@
       ]
     },
     "personal": {
-      "photos": "Photos",
+      "featured": "Featured projects",
+      "allProjects": "See all {count} projects",
       "films": "Films I love",
-      "sample": "Sample",
       "nextFilm": "Next film"
     },
     "badge": {

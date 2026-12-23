@@ -945,9 +945,9 @@
       ]
     },
     "personal": {
-      "photos": "Fotoğraflar",
+      "featured": "Öne çıkan projeler",
+      "allProjects": "{count} projenin tamamını gör",
       "films": "Sevdiğim filmler",
-      "sample": "Örnek",
       "nextFilm": "Sonraki film"
     },
     "badge": {

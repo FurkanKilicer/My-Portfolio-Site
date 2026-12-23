@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { IconArrowUpRight, IconDownload, IconGitHub, IconLinkedIn, IconMail, IconPhone } from "@/components/icons";
+import { IconArrowRight, IconArrowUpRight, IconDownload, IconGitHub, IconLinkedIn, IconMail, IconPhone } from "@/components/icons";
 import { Badge } from "@/components/panels/Badge";
-import { CV_URL, FILMS, LOGOS, PHOTOS } from "@/components/panels/about-data";
+import { CV_URL, FEATURED, FILMS, LOGOS } from "@/components/panels/about-data";
 import { useI18n } from "@/i18n/LanguageProvider";
 
 /** One long row, from who to what they like. Personal entries come from about-data.ts. */
@@ -24,7 +24,7 @@ export function About({ open }: { open: boolean }) {
       </section>
       <Contact />
       <Path />
-      <Photos />
+      <Featured />
       <Films />
     </div>
   );
@@ -130,37 +130,35 @@ function Path() {
   );
 }
 
-function Photos() {
-  const { t, locale } = useI18n();
-  const p = t.about.personal;
+function Featured() {
+  const { t } = useI18n();
   return (
-    <section className="room-col about-photos">
-      <h3 className="about-label">{p.photos}</h3>
+    <section className="room-col about-featured">
+      <h3 className="about-label">{t.about.personal.featured}</h3>
       <div className="line">
         <svg aria-hidden viewBox="0 0 100 20" preserveAspectRatio="none" className="line-rope">
           <path d="M0 2 Q50 20 100 2" vectorEffect="non-scaling-stroke" />
         </svg>
         <ul className="line-photos">
-          {PHOTOS.map((photo, i) => {
-            const caption = photo.caption?.[locale] ?? `${p.sample} ${i + 1}`;
-            return (
-              <li key={i}>
-                <figure className="polaroid">
-                  <span aria-hidden className="peg" />
-                  <div className="polaroid-picture">
-                    {photo.image ? (
-                      <Image src={photo.image} alt={caption} fill sizes="300px" className="object-cover" />
-                    ) : (
-                      <Sample index={i} />
-                    )}
-                  </div>
-                  <figcaption>{caption}</figcaption>
-                </figure>
-              </li>
-            );
-          })}
+          {FEATURED.map(({ slug, image }) => (
+            <li key={slug}>
+              <a href={`#${slug}`} className="polaroid">
+                <span aria-hidden className="peg" />
+                <span className="polaroid-picture">
+                  <Image src={image} alt="" fill sizes="300px" className="object-cover object-top" />
+                </span>
+                <b>{t.products.items.find((item) => item.slug === slug)?.name}</b>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
+      <a href="#projects" className="all-projects glass press flood" style={{ "--on": "#fff" } as React.CSSProperties}>
+        <span className="tile-icon">
+          <IconArrowRight className="h-5 w-5" />
+        </span>
+        {t.about.personal.allProjects.replace("{count}", String(t.products.items.length))}
+      </a>
     </section>
   );
 }
@@ -195,31 +193,5 @@ function Films() {
         </span>
       </p>
     </section>
-  );
-}
-
-const SAMPLES = [
-  ["var(--host)", "var(--mown)"],
-  ["var(--catalog)", "var(--cart)"],
-  ["var(--dashboard)", "#e6eae5"],
-  ["var(--cart)", "var(--host)"],
-  ["#2b1c4f", "var(--catalog)"],
-];
-
-/** Stands in for a picture that has not arrived yet, and says so. */
-function Sample({ index }: { index: number }) {
-  const { t } = useI18n();
-  const [back, front] = SAMPLES[index % SAMPLES.length];
-  return (
-    <span className="sample" style={{ background: back }}>
-      <span
-        aria-hidden
-        className="sample-shape"
-        style={{ background: front, borderRadius: index % 2 ? "50%" : "50% 50% 0 0" }}
-      />
-      <span aria-hidden className="sample-word">
-        {t.about.personal.sample}
-      </span>
-    </span>
   );
 }

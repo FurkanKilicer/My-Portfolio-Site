@@ -615,7 +615,7 @@ body {
   box-shadow: 0 0 0 1px var(--line);
 }
 
-/* Photos on a washing line */
+/* Featured projects on a washing line */
 .line {
   position: relative;
 }
@@ -637,6 +637,7 @@ body {
 }
 .polaroid {
   position: relative;
+  display: block;
   border-radius: 0.3rem;
   background: #fbfcf9;
   padding: 0.7rem 0.7rem 0;
@@ -650,10 +651,12 @@ body {
 }
 .polaroid-picture {
   position: relative;
+  display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
 }
-.polaroid figcaption {
+.polaroid b {
+  display: block;
   padding-block: 0.65rem 0.75rem;
   text-align: center;
   font-weight: 650;
@@ -686,6 +689,19 @@ body {
   }
 }
 
+.all-projects {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 2.5rem auto 0;
+  border-radius: 999px;
+  padding: 0.4rem 1.5rem 0.4rem 0.4rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
 /* Films */
 .lightbox {
   position: relative;
@@ -709,33 +725,6 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-/* Stands in for a missing picture */
-.sample {
-  position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-}
-.sample-shape {
-  position: absolute;
-  left: 18%;
-  bottom: 0;
-  width: 64%;
-  aspect-ratio: 1;
-  translate: 0 22%;
-}
-.sample-word {
-  position: absolute;
-  left: 0.5rem;
-  top: 0.5rem;
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.1rem 0.6rem;
-  color: #101418;
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 /* The strap and card are placed by Badge.tsx; these are the resting positions. */
@@ -947,7 +936,7 @@ body {
   .about-path {
     width: 31rem;
   }
-  .about-photos {
+  .about-featured {
     width: 68rem;
   }
   .about-films {
