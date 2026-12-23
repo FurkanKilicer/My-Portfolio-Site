@@ -27,7 +27,7 @@ export const PERSON = {
   employerUrl: "https://www.kartega.com/",
   university: "Nişantaşı Üniversitesi",
   linkedin: "https://www.linkedin.com/in/furkan-kilicer/",
-  github: "https://github.com/FurkanKilicer",
+  github: "https://github.com/furkan-kilicer",
 } as const;
 
 export function getMetadata(locale: Locale): Metadata {

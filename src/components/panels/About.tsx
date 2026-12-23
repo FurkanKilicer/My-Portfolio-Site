@@ -38,7 +38,7 @@ function Contact() {
   const tiles = [
     { name: c.email, value: s.email, href: `mailto:${s.email}`, Icon: IconMail, fill: "var(--catalog)" },
     { name: "LinkedIn", value: "furkan-kilicer", href: s.linkedin, Icon: IconLinkedIn, fill: "var(--host)", on: "#fff" },
-    { name: "GitHub", value: "FurkanKilicer", href: s.github, Icon: IconGitHub, fill: "var(--cart)" },
+    { name: "GitHub", value: "furkan-kilicer", href: s.github, Icon: IconGitHub, fill: "var(--cart)" },
     { name: c.phone, value: s.phone, href: s.phoneHref, Icon: IconPhone, fill: "var(--dashboard)" },
   ];
   const cv = (

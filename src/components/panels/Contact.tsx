@@ -40,7 +40,7 @@ export function Contact({ open }: { open: boolean }) {
   const ways = [
     { name: t.about.contact.email, value: s.email, href: `mailto:${s.email}`, mark: "mail", colour: "#2f8bf0" },
     { name: "LinkedIn", value: "furkan-kilicer", href: s.linkedin, mark: "linkedin", colour: "#0a66c2" },
-    { name: "GitHub", value: "FurkanKilicer", href: s.github, mark: "github", colour: "ink" },
+    { name: "GitHub", value: "furkan-kilicer", href: s.github, mark: "github", colour: "ink" },
     { name: t.about.contact.phone, value: s.phone, href: s.phoneHref, mark: "phone", colour: "#00b383" },
   ];
 
