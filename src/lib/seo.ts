@@ -20,7 +20,6 @@ export const PERSON = {
   name: PERSON_NAME,
   jobTitle: "Senior Frontend Developer",
   email: "furkn.klcr@gmail.com",
-  telephone: "+90 534 014 40 53",
   locality: "İstanbul",
   country: "TR",
   employer: "Kartega Yazılım ve Danışmanlık A.Ş.",
@@ -134,7 +133,6 @@ export function getJsonLd(locale: Locale) {
         description: t.contact.faq.items[0].answer,
         jobTitle: PERSON.jobTitle,
         email: PERSON.email,
-        telephone: PERSON.telephone,
         image: `${siteUrl}/furkan.webp`,
         address: {
           "@type": "PostalAddress",
