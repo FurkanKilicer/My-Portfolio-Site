@@ -41,45 +41,141 @@
     },
     "steps": [
       {
-        "title": "One block",
-        "body": "A high-traffic B2B commerce admin had grown into a single frontend. Catalog, cart, checkout and account management shipped together, so a change in one place rebuilt everything.",
-        "points": [
-          "Long builds and test runs on every change",
-          "Merge conflicts between teams",
-          "One release could affect every area"
-        ],
-        "parts": []
-      },
-      {
-        "title": "Micro-frontends",
-        "body": "After comparing Single-SPA with Webpack 5 Module Federation, we chose Module Federation. A Next.js host took over auth, session, navigation and routing. Three React remotes got their own deployments, connected through @module-federation/nextjs-mf.",
+        "title": "How I choose",
+        "body": "I start an architecture from what the project needs. I work with current versions, leave out packages that do not earn their place, and plan for security from the start.",
         "points": [],
         "parts": [
           {
-            "name": "Host / Shell",
-            "desc": "Next.js. Owns auth, session, global navigation, routing and shared providers, and loads the remotes."
+            "name": "Current systems",
+            "desc": "New work starts on a current version. The new Hyundai portal, Ahenka, Diamond PPF and this site all run on Next.js 16."
           },
           {
-            "name": "Catalog",
-            "desc": "React remote for the product catalog, with its own build and deployment."
+            "name": "Few packages",
+            "desc": "I do not add a package for something a few lines can do. Diamond PPF, admin panel included, runs on 10 packages and this site on 4."
           },
           {
-            "name": "Cart & Checkout",
-            "desc": "React remote for the cart and checkout flows, with its own build and deployment."
+            "name": "Security first",
+            "desc": "I do not trust data from the browser. Checks happen on the server and in the database."
           },
           {
-            "name": "User Dashboard",
-            "desc": "React remote for account management, with its own build and deployment."
-          },
-          {
-            "name": "React + React DOM",
-            "desc": "The shared layer. Host and remotes use the same React and React DOM instead of each loading a copy."
+            "name": "Measured choices",
+            "desc": "Numbers tell me whether a change worked: build time, Core Web Vitals, bundle size."
           }
         ]
       },
       {
-        "title": "Next.js App Router",
-        "body": "This site runs on the App Router. The page is prepared as HTML at build time, client components take over the interaction in the browser, and the heaviest part, the 3D lawn, comes last.",
+        "title": "Problem: one block",
+        "body": "In a high-traffic B2B commerce admin, catalog, cart, checkout and account management were a single frontend. Even a small change rebuilt everything.",
+        "points": [
+          "15–20 minutes of build and tests for every change",
+          "Conflicts between teams working in the same code",
+          "One bug could affect the whole panel"
+        ],
+        "parts": []
+      },
+      {
+        "title": "Solution: micro-frontends",
+        "body": "We split the panel into a main application and three modules that are deployed separately. Every module was React, so we had no need for Single-SPA’s support for several frameworks; we chose Webpack 5 Module Federation.",
+        "points": [],
+        "parts": [
+          {
+            "name": "Host",
+            "desc": "The main Next.js application. It owns sign-in, sessions, navigation and routing, and loads the modules."
+          },
+          {
+            "name": "Catalog",
+            "desc": "Product listing, filtering and details. Deployed on its own."
+          },
+          {
+            "name": "Cart & Checkout",
+            "desc": "Cart, payment steps and order summary. Deployed on its own."
+          },
+          {
+            "name": "User Dashboard",
+            "desc": "Profile, order history and addresses. Deployed on its own."
+          },
+          {
+            "name": "Shared React",
+            "desc": "The main application and the modules share one React, so the browser downloads it once."
+          }
+        ]
+      },
+      {
+        "title": "Full-stack Next.js",
+        "body": "Diamond PPF has no separate backend. The site, the admin panel and the server code are one Next.js project, simple enough for one person to build and look after.",
+        "points": [],
+        "parts": [
+          {
+            "name": "Site",
+            "desc": "Pages are prepared on the server, so visitors receive finished HTML."
+          },
+          {
+            "name": "Admin panel",
+            "desc": "Where the studio updates its content. Same project, behind a sign-in."
+          },
+          {
+            "name": "Tagged cache",
+            "desc": "Pages open from the cache. A change in the panel refreshes only the part it affects."
+          },
+          {
+            "name": "Supabase",
+            "desc": "PostgreSQL database and admin sign-in, with no server of our own to run."
+          },
+          {
+            "name": "Cloudflare R2",
+            "desc": "Videos live here and upload straight to it, without loading the application server."
+          }
+        ]
+      },
+      {
+        "title": "Security in layers",
+        "body": "I do not rely on a single check. On Diamond PPF, a quote form passes three checks on the server before it is saved, and the database itself is closed to direct access from the browser.",
+        "points": [],
+        "parts": [
+          {
+            "name": "Origin check",
+            "desc": "Does the request really come from this site? If not, it is rejected."
+          },
+          {
+            "name": "Rate limit",
+            "desc": "Too many requests from one place in a short time are stopped. Admin sign-in is protected the same way."
+          },
+          {
+            "name": "Validation",
+            "desc": "Every field is checked on the server with Zod: type, length and allowed values."
+          },
+          {
+            "name": "Row security",
+            "desc": "Row level security is on. Visitors can neither read nor write quotes, only the server can; of the content they see only what is published."
+          }
+        ]
+      },
+      {
+        "title": "Live data",
+        "body": "Hyundai, Laviya and Ahenka are work screens that stay open all day, so their data has to stay fresh without a page reload. I keep each kind of data where it fits.",
+        "points": [],
+        "parts": [
+          {
+            "name": "SignalR",
+            "desc": "The server itself sends changes to the screens that are open."
+          },
+          {
+            "name": "TanStack Query",
+            "desc": "Data from the server. In Ahenka it is cached, and fetched again when it gets old."
+          },
+          {
+            "name": "Redux",
+            "desc": "State that many screens share. In Laviya it lives in one place."
+          },
+          {
+            "name": "Screen",
+            "desc": "Holds only the state that concerns itself. The smaller the area, the less is drawn again."
+          }
+        ]
+      },
+      {
+        "title": "This site",
+        "body": "I followed the same rules on my own site. The page is prepared as HTML at build time, and the heaviest part, the 3D lawn, comes last. Apart from React and Next.js, the only package is Three.js.",
         "points": [],
         "parts": [
           {
@@ -99,63 +195,6 @@
             "desc": "The 3D lawn. Downloaded as a separate file once the browser is idle."
           }
         ]
-      },
-      {
-        "title": "SSG, SSR and hydration",
-        "body": "Where the HTML is made depends on the page. If everyone sees the same content it is made at build time; if it depends on the user, at request time.",
-        "points": [],
-        "parts": [
-          {
-            "name": "SSG",
-            "desc": "The HTML is prepared once, at build time. Every page of this site works this way."
-          },
-          {
-            "name": "SSR",
-            "desc": "The HTML is made on the server for every request. For pages that depend on a session or live data."
-          },
-          {
-            "name": "Hydration",
-            "desc": "Finished HTML becomes interactive in the browser. The first output of server and browser has to match."
-          }
-        ]
-      },
-      {
-        "title": "State management",
-        "body": "Data lives in the smallest area that uses it. The smaller the area, the less renders again when something changes.",
-        "points": [],
-        "parts": [
-          {
-            "name": "Redux Toolkit",
-            "desc": "Data that many pages use together."
-          },
-          {
-            "name": "Context API",
-            "desc": "Values that change rarely and reach far, such as theme and language."
-          },
-          {
-            "name": "State",
-            "desc": "Whatever concerns a single component only."
-          }
-        ]
-      },
-      {
-        "title": "Component architecture",
-        "body": "I break Figma designs down into components. The reusable ones go to the design system, and screens are built from these parts.",
-        "points": [],
-        "parts": [
-          {
-            "name": "Ophelia",
-            "desc": "The shared design system. I contributed reusable components."
-          },
-          {
-            "name": "Component",
-            "desc": "A part with one job that other screens can use too."
-          },
-          {
-            "name": "Screen",
-            "desc": "Brings components together and connects them to data."
-          }
-        ]
       }
     ]
   },
@@ -163,574 +202,720 @@
     "title": "All projects",
     "items": [
       {
+        "slug": "hyundai",
+        "name": "Hyundai (Intraport)",
+        "stack": [
+          "Next.js",
+          "React",
+          "Tailwind",
+          "SignalR",
+          "Ant Design",
+          "Redux"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Internal portal for Hyundai employees",
+        "image": "/products/web/hyundai-2026.webp",
+        "mobile": "/products/mobile/hyundai-2026.webp",
+        "role": "Senior Frontend Developer",
+        "overview": "An internal portal for Hyundai’s employees in Türkiye. It is a private system that brings human resources, administrative services and company communication together on one platform.",
+        "workedOn": [
+          "Annual leave planning and leave requests",
+          "Attendance and time tracking",
+          "Company car search, booking and fleet calendar",
+          "Request, approval and task lists",
+          "Feed of announcements, surveys and events",
+          "Asset tracking, food menu and knowledge base"
+        ],
+        "contributions": [
+          "Develop the entire frontend of the new version on my own",
+          "Built the interface of the earlier version with React, Ant Design and Redux",
+          "Brought leave, car booking, approval and announcement screens together in one portal"
+        ],
+        "problem": "When leave, cars, requests and announcements are handled in separate places, employees do not know where to turn and managers can miss pending approvals.",
+        "architecture": [
+          "Next.js App Router: page structure and routing of the new version",
+          "Tailwind: a shared look across all screens",
+          "SignalR: changes reach the screen without a page reload"
+        ],
+        "group": "active"
+      },
+      {
+        "slug": "laviya",
+        "name": "Laviya",
+        "stack": [
+          "Next.js",
+          "Redux",
+          "Tailwind",
+          "i18next",
+          "SignalR"
+        ],
+        "company": "Kartega, company project",
+        "image": "/products/web/laviya.webp",
+        "mobile": "/products/mobile/laviya.webp",
+        "url": "https://laviya.app/",
+        "tagline": "Project management for software teams and AI agents",
+        "overview": "A project management platform for software teams. What sets it apart is that it manages the work of developers and AI agents in the same place. It is Kartega’s own product.",
+        "contributions": [
+          "Develop the platform’s interface with Next.js and Tailwind",
+          "Manage application state with Redux",
+          "Make the interface multilingual with i18next"
+        ],
+        "workedOn": [
+          "Project planning with Gantt charts",
+          "Task, effort and meeting tracking",
+          "Assigning tasks to AI agents and following them",
+          "Budget, progress payment and productivity reports",
+          "Available in five languages"
+        ],
+        "role": "Senior Frontend Developer",
+        "problem": "Teams keep planning, tasks, meetings and reports in separate tools. Once AI agents join the work, it gets even harder to see who did what and how much effort it took.",
+        "architecture": [
+          "Next.js: pages are prepared on the server and become interactive in the browser",
+          "Redux: state shared between screens lives in one place",
+          "SignalR: changes reach the screen without a page reload",
+          "i18next: texts are served in five languages"
+        ],
+        "group": "active"
+      },
+      {
+        "slug": "ahenka",
+        "name": "Ahenka",
+        "stack": [
+          "Next.js",
+          "TanStack Query",
+          "Tailwind",
+          "SignalR"
+        ],
+        "company": "Kartega, company project",
+        "image": "/products/web/ahenka.webp",
+        "mobile": "/products/mobile/ahenka.webp",
+        "url": "https://ahenka.net/",
+        "tagline": "Employee portal and HR platform for companies",
+        "overview": "An employee portal and human resources platform for companies. It takes personnel, leave, approval and internal communication processes digital. It is Kartega’s own product.",
+        "contributions": [
+          "Develop the platform’s interface with the Next.js App Router and Tailwind",
+          "Manage server data with TanStack Query"
+        ],
+        "workedOn": [
+          "Leave, overtime and shifts",
+          "Request and approval flows",
+          "Personnel files and equipment tracking",
+          "Announcements, events, surveys and meetings",
+          "Setup wizard for new companies",
+          "Available in Turkish and English"
+        ],
+        "role": "Senior Frontend Developer",
+        "problem": "Leave, overtime and approvals get scattered across email, paper and spreadsheets. Requests wait, and neither employees nor managers can see where things stand.",
+        "architecture": [
+          "Next.js App Router: pages are prepared on the server, so less code reaches the browser",
+          "TanStack Query: caches server data and keeps it fresh",
+          "SignalR: notifications and changes reach the screen right away"
+        ],
+        "group": "active"
+      },
+      {
         "slug": "azerlotereya",
         "name": "Azerlotereya",
-        "description": "Next.js product UI built with TypeScript, Redux, Ophelia, and Tailwind.",
         "stack": [
           "Next.js",
           "TypeScript",
           "Redux",
-          "Ophelia",
           "Tailwind"
         ],
-        "company": "KARTEGA",
+        "company": "Kartega, client project",
         "image": "/products/web/azerlotereya.webp",
         "mobile": "/products/mobile/azerlotereya.webp",
-        "period": "2024 — Present",
-        "tagline": "Product UI for lottery and campaign operations",
+        "tagline": "Azerbaijan’s lottery and scratch card site",
         "role": "Senior Frontend Developer",
-        "overview": "I grew the production lottery product surface with Next.js and TypeScript. We shipped an interface that speeds up daily operations and stays maintainable.",
+        "overview": "Azerbaijan’s lottery platform. It offers draw-based lotteries, digital scratch cards and campaigns on a single site.",
         "workedOn": [
-          "Product UI architecture and page flows",
-          "Complex state with Redux",
-          "Consistent UI layer with Ophelia and Tailwind"
+          "Game listings and campaign areas",
+          "Draw results and points of sale",
+          "Sign-up and sign-in flows",
+          "Screens for lottery and campaign operations"
         ],
         "contributions": [
-          "Strengthened TypeScript discipline without slowing delivery",
-          "Improved readability of operations screens",
-          "Established a shared component layout that lowered maintenance cost"
-        ]
-      },
-      {
-        "slug": "footboss",
-        "name": "Footboss",
-        "description": "Product surface on Next.js and Tailwind, with Redux and Ophelia.",
-        "stack": [
-          "Next.js",
-          "Tailwind",
-          "Redux",
-          "Ophelia"
+          "Built the interface with Next.js and TypeScript",
+          "Brought the state shared between screens together in Redux",
+          "Set up components shared across pages with Tailwind and an in-house design system",
+          "Made the operations screens easier to read"
         ],
-        "company": "KARTEGA",
-        "image": "/products/footboss.jpg",
-        "period": "2022 — 2024",
-        "tagline": "Football content and product surface",
-        "role": "Software Developer",
-        "overview": "I shipped content and transaction flows on a Next.js and Tailwind product surface, with a consistent Redux and Ophelia layer.",
-        "workedOn": [
-          "Product pages and navigation",
-          "State management and API wiring",
-          "Responsive layout and component set"
-        ],
-        "contributions": [
-          "Kept performance stable on content-heavy screens",
-          "Turned shared UI patterns into reusable pieces",
-          "Owned post-launch maintenance updates"
-        ]
+        "problem": "Players want games, results and campaigns in one place. Campaigns and draws change often, so the team also needs to manage them quickly.",
+        "group": "active"
       },
       {
         "slug": "bek-marketplace",
         "name": "BEK Marketplace",
-        "description": "Marketplace UI with Next.js, Ant Design, Styled-components, and Redux.",
         "stack": [
           "Next.js",
           "Ant Design",
           "Styled-components",
           "Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2024 — Present",
-        "tagline": "Bulk ordering and catalog marketplace",
+        "company": "Kartega, client project",
+        "tagline": "Group buying and bulk ordering marketplace",
         "image": "/products/bek-marketplace.png",
         "mobile": "/products/mobile/bek-marketplace.webp",
         "url": "https://www.coofa.com.tr/",
-        "role": "Software Developer",
-        "overview": "Marketplace UI with Next.js, Ant Design, Styled-components, and Redux.",
+        "role": "Senior Frontend Developer",
+        "overview": "A marketplace that is live under the name Coofa. Unlike a regular online shop, it is built around group buying, demand collection and trade-ins.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Product catalog and bulk ordering",
+          "Group buying, demand collection and trade-ins",
+          "Sign-up and sign-in",
+          "Marketing and support pages"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the marketplace interface with Next.js",
+          "Composed the screens from Ant Design and Styled-components",
+          "Managed application state with Redux",
+          "Connected REST APIs and handled their error states"
+        ],
+        "problem": "Small buyers ordering alone miss out on bulk prices, and sellers have to collect scattered demand one by one.",
+        "group": "active"
+      },
+      {
+        "slug": "kartega-site",
+        "name": "Kartega Site",
+        "stack": [
+          "Next.js",
+          "Redux",
+          "Ant Design",
+          "SCSS"
+        ],
+        "company": "Kartega, company project",
+        "tagline": "Kartega’s corporate website",
+        "image": "/products/web/kartega-site.webp",
+        "mobile": "/products/mobile/kartega-site.webp",
+        "url": "https://www.kartega.com/",
+        "role": "Senior Frontend Developer",
+        "overview": "The corporate website of Kartega, a software and consulting company. It presents the company, its solutions, clients and open positions.",
+        "workedOn": [
+          "Company, solutions and clients pages",
+          "Careers and contact pages",
+          "Language selection"
+        ],
+        "contributions": [
+          "Built the site with Next.js",
+          "Composed the pages with Ant Design and SCSS",
+          "Keep maintaining the live site"
+        ],
+        "problem": "A new client or candidate wants to understand quickly what the company does and who it works with.",
+        "group": "active"
       },
       {
         "slug": "dg-marketplace",
         "name": "DG Marketplace",
-        "description": "Marketplace product with Next.js, Ant Design, Styled-components, and Redux.",
         "stack": [
           "Next.js",
           "Ant Design",
           "Styled-components",
           "Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2024 — Present",
-        "tagline": "Marketplace surface for distributors",
+        "company": "Kartega, client project",
+        "tagline": "Marketplace for distributors",
         "overlay": "Information privacy",
-        "role": "Software Developer",
-        "overview": "Marketplace product with Next.js, Ant Design, Styled-components, and Redux.",
+        "role": "Senior Frontend Developer",
+        "overview": "A business-to-business marketplace for distributors. Its details are not shared because of client confidentiality.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Marketplace screens for distributors"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the interface with Next.js",
+          "Composed the screens from Ant Design and Styled-components",
+          "Managed application state with Redux"
+        ],
+        "problem": "Distributors need to reach products and orders from one place.",
+        "group": "active"
       },
       {
-        "slug": "hyundai",
-        "name": "Hyundai (Intraport)",
-        "description": "Internal corporate portal UI with React, Ant Design, and Redux.",
+        "slug": "diamond-ppf",
+        "name": "Diamond PPF Turkey",
         "stack": [
-          "React",
-          "Ant Design",
-          "Redux"
+          "Next.js",
+          "TypeScript",
+          "Tailwind",
+          "Supabase",
+          "PostgreSQL",
+          "Upstash Redis",
+          "Cloudflare R2",
+          "Zod",
+          "Vercel"
         ],
-        "company": "KARTEGA",
-        "period": "2023 — 2024",
-        "tagline": "Internal corporate portal UI",
-        "image": "/products/web/hyundai.webp",
-        "mobile": "/products/mobile/hyundai.webp",
-        "url": "https://hyundai.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Internal corporate portal UI with React, Ant Design, and Redux.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
+        "image": "/products/web/diamond-ppf.webp",
+        "mobile": "/products/mobile/diamond-ppf.webp",
+        "url": "https://diamondppfturkey.com/",
+        "role": "Full-Stack Developer",
+        "company": "Independent project",
+        "tagline": "Website and admin panel for a car wrapping studio",
+        "overview": "The website and admin panel of a car wrapping studio in Beşiktaş, Istanbul. The studio offers paint protection film (PPF), window film, ceramic coating and colour changes.",
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Did everything end to end on my own: interface, database, admin panel and deployment",
+          "Built a panel where the studio manages all of its content itself",
+          "Protected the quote form against abuse with rate limits, origin checks and data validation",
+          "Prepared structured data, a sitemap and page metadata for search engines",
+          "Wrote more than 150 automated tests"
+        ],
+        "workedOn": [
+          "Service pages and a guide to PPF",
+          "Gallery of finished cars, with videos",
+          "Quote form and contact through WhatsApp",
+          "Google reviews and frequently asked questions",
+          "Admin panel behind a sign-in"
+        ],
+        "architecture": [
+          "Next.js App Router and Server Components: pages are prepared on the server, so less code reaches the browser",
+          "Tagged caching: pages open quickly from the cache, and a change in the panel refreshes only the part it affects",
+          "Supabase and PostgreSQL: with row level security, visitors can only read and only admins can make changes",
+          "Cloudflare R2: videos upload straight to storage through signed, expiring URLs, without loading the server",
+          "Upstash Redis: rate limits for the quote form and admin sign-in",
+          "Feature-based folders: the code of each section lives in its own place"
+        ],
+        "problem": "Before paying for an expensive film, car owners want to see the workmanship and trust it. The studio needed a site that shows its work and that it can update by itself.",
+        "challenges": [
+          "Videos were straining the storage service’s transfer quota; I moved them to Cloudflare R2 and extended caching",
+          "When the image processing quota ran out, gallery photos stopped loading; I now convert images to WebP on upload and serve them directly",
+          "The home page had to open fast; I load its first image early and start the headline animation in CSS without waiting for JavaScript",
+          "Replacing a video must not delete one another page still uses; every record is checked before the old file is removed"
+        ],
+        "group": "product"
       },
       {
         "slug": "gain",
         "name": "GAIN",
-        "description": "Product UI with TypeScript, SCSS, and AngularJS.",
         "stack": [
           "TypeScript",
           "SCSS",
           "AngularJS"
         ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Reporting and product operations surface",
+        "company": "Kartega, client project",
+        "tagline": "Reporting and operations screens for a streaming platform",
         "image": "/products/gain.jpg",
         "mobile": "/products/mobile/gain.webp",
         "url": "https://www.gain.tv/",
-        "role": "Software Developer",
-        "overview": "Product UI with TypeScript, SCSS, and AngularJS.",
+        "role": "Frontend Developer",
+        "overview": "A subscription streaming platform with series, films, shows and documentaries. This project is the reporting and operations side that its team uses internally.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Reporting screens",
+          "Product operations screens"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the interface with AngularJS and TypeScript",
+          "Wrote the screen styles in SCSS"
+        ],
+        "problem": "As content and audience grow, the team needs reports and operations screens to follow what happens on the platform.",
+        "group": "product"
       },
       {
-        "slug": "kartega-site",
-        "name": "Kartega Site",
-        "description": "Company website with Next.js, Redux, Ant Design, and SCSS.",
+        "slug": "footboss",
+        "name": "Footboss",
         "stack": [
           "Next.js",
-          "Redux",
-          "Ant Design",
-          "SCSS"
+          "Tailwind",
+          "Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2024 — Present",
-        "tagline": "Company website and showcase",
-        "image": "/products/web/kartega-site.webp",
-        "mobile": "/products/mobile/kartega-site.webp",
-        "url": "https://www.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Company website with Next.js, Redux, Ant Design, and SCSS.",
+        "company": "Kartega, client project",
+        "image": "/products/footboss.jpg",
+        "tagline": "Football management game",
+        "role": "Frontend Developer",
+        "overview": "A football management game for phones, and the website that introduces it. The game is built around owning a team, managing its budget and completing tasks.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Product pages that introduce the game",
+          "Links to the App Store and Google Play",
+          "Language selection",
+          "Mobile and desktop layouts"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the product pages and navigation with Next.js",
+          "Set up state management and API connections with Redux",
+          "Turned repeated pieces of UI into shared components",
+          "Handled maintenance updates after launch"
+        ],
+        "problem": "Someone who has never heard of the mobile game has to understand it within seconds and find the way to the app store.",
+        "group": "product"
       },
       {
         "slug": "destekbilisim",
         "name": "Destekbilişim",
-        "description": "Customer-facing UI with React, Redux, JavaScript, and SCSS.",
         "stack": [
           "React",
           "Redux",
           "JavaScript",
           "SCSS"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Customer support and transaction UI",
+        "company": "Kartega, client project",
+        "tagline": "Management panel for device buyback",
         "image": "/products/destekbilisim.png",
         "mobile": "/products/mobile/destekbilisim.webp",
         "url": "https://destekbuyback.com/",
-        "role": "Software Developer",
-        "overview": "Customer-facing UI with React, Redux, JavaScript, and SCSS.",
+        "role": "Frontend Developer",
+        "overview": "The management panel of Destech, a company that buys back used phones, tablets, computers and smartwatches. Its buyback operations run on this panel.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Buyback records that start from the device type",
+          "Lists of buyback, marketplace and online transactions",
+          "Models eligible for buyback",
+          "Training and frequently asked questions"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Set up the panel’s frontend architecture from scratch",
+          "Built the interface with React and SCSS, with state in Redux",
+          "Took care of maintenance after launch"
+        ],
+        "problem": "Buying back used devices involves many models and transactions. Following them by hand is slow and prone to mistakes.",
+        "group": "product"
       },
       {
         "slug": "onlinebuyback",
         "name": "Onlinebuyback",
-        "description": "Buyback product UI with React, Redux, JavaScript, and SCSS.",
         "stack": [
           "React",
           "Redux",
           "JavaScript",
           "SCSS"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Buyback product interface",
+        "company": "Kartega, client project",
+        "tagline": "Selling a used device online",
         "image": "/products/web/onlinebuyback.webp",
         "mobile": "/products/mobile/onlinebuyback.webp",
-        "url": "https://onlinebuyback.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Buyback product UI with React, Redux, JavaScript, and SCSS.",
+        "role": "Frontend Developer",
+        "overview": "Destech’s device buyback site for consumers, made for selling used phones, tablets, computers and watches online.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Sale flow that starts from choosing a device",
+          "Basket and order tracking",
+          "Frequently asked questions"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the interface with React and JavaScript",
+          "Managed application state with Redux",
+          "Wrote the styles in SCSS"
+        ],
+        "problem": "People selling an old device want to know what to do without visiting a shop, and to see how far along the process is.",
+        "group": "product"
       },
       {
         "slug": "arena",
         "name": "Arena",
-        "description": "Next.js product with Redux, Ant Design, and SCSS.",
         "stack": [
           "Next.js",
           "Redux",
           "Ant Design",
           "SCSS"
         ],
-        "company": "KARTEGA",
-        "period": "2022 — 2024",
-        "tagline": "Operations and content panel",
+        "company": "Kartega, client project",
+        "tagline": "Content and operations panel for a technology distributor",
         "image": "/products/arena.png",
         "mobile": "/products/mobile/arena.webp",
-        "role": "Software Developer",
-        "overview": "Next.js product with Redux, Ant Design, and SCSS.",
+        "role": "Frontend Developer",
+        "overview": "The content and operations panel of Arena, a distributor that connects technology brands with resellers.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Content management",
+          "Operations screens"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "ersey-kurumsal",
-        "name": "Ersey Kurumsal",
-        "description": "Corporate web UI with Next.js, Ant Design, and Redux.",
-        "stack": [
-          "Next.js",
-          "Ant Design",
-          "Redux"
+          "Built the interface with Next.js",
+          "Composed the screens with Ant Design and SCSS",
+          "Managed application state with Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Corporate web UI",
-        "image": "/products/web/ersey-kurumsal.webp",
-        "mobile": "/products/mobile/ersey-kurumsal.webp",
-        "url": "https://erseymakina.com/",
-        "role": "Software Developer",
-        "overview": "Corporate web UI with Next.js, Ant Design, and Redux.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "deniz-akvaryum",
-        "name": "Deniz Akvaryum",
-        "description": "Product UI with React, Redux, and Ant Design.",
-        "stack": [
-          "React",
-          "Redux",
-          "Ant Design"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Product showcase and catalog",
-        "image": "/products/deniz-akvaryum.png",
-        "url": "https://denizakvaryum.io/",
-        "role": "Software Developer",
-        "overview": "Product UI with React, Redux, and Ant Design.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "kemer-country",
-        "name": "Kemer Country",
-        "description": "Next.js corporate surface with Ant Design and SCSS.",
-        "stack": [
-          "Next.js",
-          "Ant Design",
-          "SCSS"
-        ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Corporate site surface",
-        "image": "/products/web/kemer-country.webp",
-        "mobile": "/products/mobile/kemer-country.webp",
-        "url": "https://www.kemercountry.com/",
-        "role": "Software Developer",
-        "overview": "Next.js corporate surface with Ant Design and SCSS.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "sansgroup",
-        "name": "SansGroup",
-        "description": "Corporate UI with Next.js and Ant Design.",
-        "stack": [
-          "Next.js",
-          "Ant Design"
-        ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Corporate presentation UI",
-        "image": "/products/web/sansgroup.webp",
-        "mobile": "/products/mobile/sansgroup.webp",
-        "url": "https://www.sansgroup.com/",
-        "role": "Software Developer",
-        "overview": "Corporate UI with Next.js and Ant Design.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "lidio-lab",
-        "name": "Lidio Lab",
-        "description": "Payments documentation and integration portal with ASP.Net, Bootstrap, and jQuery.",
-        "stack": [
-          "ASP.Net",
-          "Bootstrap",
-          "jQuery"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Docs and integration portal",
-        "image": "/products/web/lidio-lab.webp",
-        "mobile": "/products/mobile/lidio-lab.webp",
-        "url": "https://lab.lidio.com/",
-        "role": "Software Developer",
-        "overview": "Payments documentation and integration portal with ASP.Net, Bootstrap, and jQuery.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "lidio-site",
-        "name": "Lidio Site",
-        "description": "Lidio corporate payments website with ASP.Net, Bootstrap, and jQuery.",
-        "stack": [
-          "ASP.Net",
-          "Bootstrap",
-          "jQuery"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Corporate payments website",
-        "image": "/products/web/lidio-site.webp",
-        "mobile": "/products/mobile/lidio-site.webp",
-        "url": "https://www.lidio.com/",
-        "role": "Software Developer",
-        "overview": "Lidio corporate payments website with ASP.Net, Bootstrap, and jQuery.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
-      },
-      {
-        "slug": "paynet-kurumsal",
-        "name": "Paynet Kurumsal",
-        "description": "Corporate payments surface with ASP.Net, jQuery, and SCSS.",
-        "stack": [
-          "ASP.Net",
-          "jQuery",
-          "SCSS"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Corporate payments surface",
-        "image": "/products/web/paynet.webp",
-        "mobile": "/products/mobile/paynet.webp",
-        "url": "https://www.paynet.com.tr/",
-        "role": "Software Developer",
-        "overview": "Corporate payments surface with ASP.Net, jQuery, and SCSS.",
-        "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
-        ],
-        "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+        "problem": "A distributor with many brands, products and events needs to manage its content from a single panel.",
+        "group": "product"
       },
       {
         "slug": "sistembul",
         "name": "Sistembul",
-        "description": "Web product with ASP.Net and Bootstrap.",
         "stack": [
           "ASP.Net",
           "Bootstrap"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Web product and listing surface",
+        "company": "Kartega, client project",
+        "tagline": "Software directory for businesses",
         "image": "/products/sistembul.png",
-        "url": "https://www.sistembul.com/",
-        "role": "Software Developer",
-        "overview": "Web product with ASP.Net and Bootstrap.",
+        "role": "Frontend Developer",
+        "overview": "A software directory for businesses. It brings together software from CRM to project management, with categories and ratings.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Software search and popular searches",
+          "Categories and product cards with ratings",
+          "Product submission and member sign-in",
+          "Articles and news"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the pages with Bootstrap",
+          "Integrated the interface into the ASP.NET project"
+        ],
+        "problem": "There is plenty of software for businesses, but it is hard to see and compare it in one place.",
+        "group": "product"
       },
       {
         "slug": "kip-site",
         "name": "KIP Site",
-        "description": "Corporate site with ASP.Net, Bootstrap, HTML, and CSS.",
         "stack": [
           "ASP.Net",
           "Bootstrap",
           "HTML",
           "CSS"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Corporate site",
+        "company": "Kartega, client project",
+        "tagline": "Corporate communication portal",
         "overlay": "Information privacy",
-        "url": "https://bilife.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Corporate site with ASP.Net, Bootstrap, HTML, and CSS.",
+        "role": "Frontend Developer",
+        "overview": "A corporate communication portal: a private internal site for a company’s communication with its employees. Its details are not shared because of client confidentiality.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Internal communication pages"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the pages with HTML, CSS and Bootstrap",
+          "Integrated the interface into the ASP.NET project"
+        ],
+        "problem": "When internal information is spread over different channels, employees find it hard to keep up.",
+        "group": "product"
+      },
+      {
+        "slug": "lidio-lab",
+        "name": "Lidio Lab",
+        "stack": [
+          "ASP.Net",
+          "Bootstrap",
+          "jQuery"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Developer documentation for a payment platform",
+        "image": "/products/web/lidio-lab.webp",
+        "mobile": "/products/mobile/lidio-lab.webp",
+        "url": "https://lab.lidio.com/",
+        "role": "Frontend Developer",
+        "overview": "The documentation site of the payment company Lidio, made for developers. It holds integration guides for the API, ready-made e-commerce platforms and plugins.",
+        "workedOn": [
+          "API integration docs and an API Explorer",
+          "Setup for ready-made e-commerce platforms",
+          "OpenCart and WooCommerce plugins",
+          "Guide to the merchant payment portal"
+        ],
+        "contributions": [
+          "Built the documentation pages with Bootstrap and jQuery",
+          "Integrated the interface into the ASP.NET project"
+        ],
+        "problem": "Connecting a payment system is technical work. If the documentation is unclear, developers get stuck and the business starts taking payments late.",
+        "group": "payment"
+      },
+      {
+        "slug": "lidio-site",
+        "name": "Lidio Site",
+        "stack": [
+          "ASP.Net",
+          "Bootstrap",
+          "jQuery"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Corporate site for a payment company",
+        "image": "/products/web/lidio-site.webp",
+        "mobile": "/products/mobile/lidio-site.webp",
+        "url": "https://www.lidio.com/",
+        "role": "Frontend Developer",
+        "overview": "The corporate website of Lidio, a company that offers virtual POS and online payment solutions to businesses.",
+        "workedOn": [
+          "Payment solution pages",
+          "Paths to application and sign-in",
+          "Support pages and language selection"
+        ],
+        "contributions": [
+          "Built the pages with Bootstrap and jQuery",
+          "Integrated the interface into the ASP.NET project"
+        ],
+        "problem": "A business that wants to take payments online wants to understand its options and how to apply without drowning in technical terms.",
+        "group": "payment"
+      },
+      {
+        "slug": "paynet-kurumsal",
+        "name": "Paynet Kurumsal",
+        "stack": [
+          "ASP.Net",
+          "jQuery",
+          "SCSS"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Corporate site for a payment institution",
+        "image": "/products/web/paynet.webp",
+        "mobile": "/products/mobile/paynet.webp",
+        "url": "https://www.paynet.com.tr/",
+        "role": "Frontend Developer",
+        "overview": "The corporate website of Paynet, a payment institution that offers collection and payment solutions to companies.",
+        "workedOn": [
+          "Product and solution pages",
+          "Developer pages",
+          "Blog and success stories",
+          "Paths to application and sign-in"
+        ],
+        "contributions": [
+          "Built the pages with jQuery and SCSS",
+          "Integrated the interface into the ASP.NET project",
+          "Worked on the interface layer of the payment experience"
+        ],
+        "problem": "The more products there are, the harder it gets for a business to find the payment solution that suits it.",
+        "group": "payment"
+      },
+      {
+        "slug": "kemer-country",
+        "name": "Kemer Country",
+        "stack": [
+          "Next.js",
+          "Ant Design",
+          "SCSS"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Website for a sports club and hotel",
+        "image": "/products/web/kemer-country.webp",
+        "mobile": "/products/mobile/kemer-country.webp",
+        "url": "https://www.kemercountry.com/",
+        "role": "Frontend Developer",
+        "overview": "The website of Kemer Country Club, a sports and lifestyle club beside Istanbul’s Belgrad Forest. It presents the club, its hotel, sports and events.",
+        "workedOn": [
+          "Club, sports and hotel pages",
+          "Events and an event calendar",
+          "Announcements and gallery",
+          "Membership information and a contact form"
+        ],
+        "contributions": [
+          "Built the site with Next.js",
+          "Composed the pages with Ant Design and SCSS",
+          "Adapted image-heavy pages to mobile and desktop"
+        ],
+        "problem": "The club has many sports, facilities and events. Members and visitors need to find them in one place, up to date.",
+        "group": "corporate"
+      },
+      {
+        "slug": "sansgroup",
+        "name": "SansGroup",
+        "stack": [
+          "Next.js",
+          "Ant Design"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Corporate site for a lottery and betting group",
+        "image": "/products/web/sansgroup.webp",
+        "mobile": "/products/mobile/sansgroup.webp",
+        "url": "https://www.sansgroup.com/",
+        "role": "Frontend Developer",
+        "overview": "The corporate website of Şans Group, which works in lottery and betting in Türkiye and Azerbaijan. It presents the group, its brands and its fields of work.",
+        "workedOn": [
+          "Group and brand pages",
+          "Lottery, betting and technology sections",
+          "Language selection and contact"
+        ],
+        "contributions": [
+          "Built the site with Next.js",
+          "Composed the pages from Ant Design"
+        ],
+        "problem": "A group working across countries and brands needs one clear place to introduce itself to partners.",
+        "group": "corporate"
+      },
+      {
+        "slug": "deniz-akvaryum",
+        "name": "Deniz Akvaryum",
+        "stack": [
+          "React",
+          "Redux",
+          "Ant Design"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "DenizBank’s startup partnership program",
+        "image": "/products/deniz-akvaryum.png",
+        "url": "https://denizakvaryum.io/",
+        "role": "Frontend Developer",
+        "overview": "The site of DenizBank’s partnership program for startups. It introduces the program and collects applications.",
+        "workedOn": [
+          "Program introduction",
+          "General application for startups"
+        ],
+        "contributions": [
+          "Built the interface with React",
+          "Composed the screens from Ant Design",
+          "Managed application state with Redux"
+        ],
+        "problem": "Startups need to understand how they can work with the bank and be able to apply directly.",
+        "group": "corporate"
+      },
+      {
+        "slug": "ersey-kurumsal",
+        "name": "Ersey Kurumsal",
+        "stack": [
+          "Next.js",
+          "Ant Design",
+          "Redux"
+        ],
+        "company": "Kartega, client project",
+        "tagline": "Corporate site for a machinery maker",
+        "image": "/products/web/ersey-kurumsal.webp",
+        "mobile": "/products/mobile/ersey-kurumsal.webp",
+        "url": "https://erseymakina.com/",
+        "role": "Frontend Developer",
+        "overview": "The corporate website of Ersey Makina, which builds blowing, filling, labelling and packaging lines for drink and liquid food producers.",
+        "workedOn": [
+          "Product selection by the drink to be produced",
+          "Machine and product pages",
+          "Media centre and frequently asked questions",
+          "Language selection and site search"
+        ],
+        "contributions": [
+          "Built the site with Next.js",
+          "Composed the pages from Ant Design",
+          "Managed state across pages with Redux"
+        ],
+        "problem": "Producers buying machinery often know what they want to make, not what the machine is called. The site has to lead them to the right one.",
+        "group": "corporate"
       },
       {
         "slug": "thy-opet",
         "name": "THY Opet",
-        "description": "Campaign / product page with HTML, JavaScript, and jQuery.",
         "stack": [
           "HTML",
           "JavaScript",
           "jQuery"
         ],
-        "company": "KARTEGA",
-        "period": "2020",
-        "tagline": "Campaign / product page",
+        "company": "Kartega, client project",
+        "tagline": "Corporate site for an aviation fuel company",
         "image": "/products/web/thy-opet.webp",
         "mobile": "/products/mobile/thy-opet.webp",
         "url": "https://www.thyopet.com/ana-sayfa",
-        "role": "Software Developer",
-        "overview": "Campaign / product page with HTML, JavaScript, and jQuery.",
+        "role": "Frontend Developer",
+        "overview": "The corporate website of THY Opet, the company that supplies aircraft with fuel at airports in Türkiye.",
         "workedOn": [
-          "UI development and page flows",
-          "API integration and error handling",
-          "Responsive, maintainable UI"
+          "Company, operations and logistics pages",
+          "Quality, safety and environment content",
+          "News and human resources"
         ],
         "contributions": [
-          "Shipped production UI",
-          "Maintenance and iteration",
-          "Frontend discipline in the team"
-        ]
+          "Built the pages with HTML, JavaScript and jQuery"
+        ],
+        "problem": "Airlines and partners want to reach safety and operations information from one reliable source.",
+        "group": "corporate"
       }
     ],
-    "ongoingLabel": "Ongoing",
     "nextLabel": "Next project",
     "visitSiteCta": "Visit site",
-    "workedOnLabel": "What I worked on",
-    "contributionsLabel": "Contributions"
+    "workedOnLabel": "Key features",
+    "contributionsLabel": "My contribution",
+    "architectureLabel": "Architecture",
+    "roleLabel": "My role",
+    "statusLabel": "Status",
+    "overviewLabel": "Overview",
+    "problemLabel": "The problem",
+    "challengesLabel": "Technical challenges",
+    "stackLabel": "Tech stack",
+    "status": {
+      "active": "Active",
+      "live": "Live",
+      "delivered": "Delivered"
+    },
+    "typeLabel": "Project type",
+    "groups": {
+      "active": "Ongoing",
+      "product": "Products and platforms",
+      "payment": "Payment systems",
+      "corporate": "Corporate sites"
+    }
   },
   "experience": {
-    "title": "Five years of shipping production interfaces.",
-    "responsibilitiesLabel": "Responsibilities",
+    "title": "Six years of building interfaces for real users.",
+    "responsibilitiesLabel": "What I look after",
     "projectsLabel": "Projects",
     "contributionsLabel": "What I did",
     "items": [
@@ -739,30 +924,36 @@
         "company": "Kartega Yazılım ve Danışmanlık A.Ş.",
         "location": "Istanbul",
         "period": "January 2025 — Present",
-        "overview": "I was a key developer on migrating a high-traffic B2B commerce admin from a monolith to Webpack 5 Module Federation micro-frontends.",
+        "overview": "Kartega is a technology company that builds software for businesses and products of its own. I develop the frontend of enterprise products and take part from architecture choices to release.",
         "responsibilities": [
-          "Work on a data-heavy admin covering catalog, cart/checkout, and account management—tackling long builds, merge conflicts, and cross-team blast radius",
-          "Design and build a Next.js host/shell (auth, session, global nav, routing, shared providers) plus three independently deployable React remotes",
-          "Join the evaluation that chose Webpack 5 Module Federation over Single-SPA; integrate host and remotes with @module-federation/nextjs-mf"
+          "Architecture: choosing the structure and technology that suit the project",
+          "Performance: pages that open fast, with fewer unnecessary renders",
+          "Shared components: contributing to the in-house design system that several teams use",
+          "Data: API connections, caching and error states",
+          "Quality: code review, automated tests and releases"
         ],
         "contributions": [
-          "Cut per-module build and test time from about 15–20 minutes to 2–3 minutes so teams could deploy independently",
-          "Used Redux / Redux Toolkit and Context API; improved SSR hydration and re-renders; ECharts, i18next, and Next.js App Router",
-          "Contributed reusable pieces to the Ophelia design system; Git code review, cross-functional work, Jenkins CI/CD; Paynet payment UI"
+          "Micro-frontend migration: I am one of the core developers who split a B2B commerce admin into separate modules",
+          "Hyundai portal: I develop the entire frontend of the new version on my own",
+          "Laviya and Ahenka: I develop the interfaces of Kartega’s own products"
         ],
         "stack": [
           "React",
           "Next.js",
           "TypeScript",
-          "Module Federation",
+          "Tailwind",
           "Redux Toolkit",
-          "Ophelia"
+          "TanStack Query",
+          "SignalR",
+          "Module Federation"
         ],
         "products": [
+          "Laviya",
+          "Ahenka",
+          "Hyundai (Intraport)",
           "BEK Marketplace",
           "DG Marketplace",
-          "Paynet Kurumsal",
-          "Kartega Site"
+          "Paynet Kurumsal"
         ],
         "from": 2025,
         "to": 2027
@@ -772,16 +963,18 @@
         "company": "Kartega Yazılım ve Danışmanlık A.Ş.",
         "location": "Istanbul",
         "period": "January 2021 — January 2025",
-        "overview": "I built responsive, SEO-friendly interfaces with React, Next.js, and TypeScript for production platforms including Lidio, Azerlotereya, and BEK/DG Marketplace.",
+        "overview": "My first four years at Kartega. I built interfaces for payment, marketplace, lottery and corporate website projects.",
         "responsibilities": [
-          "Improve frontend performance and Core Web Vitals on high-traffic platforms",
-          "Manage application state with Redux; build modular UI with Ant Design and Tailwind CSS",
-          "Turn Figma designs into reusable responsive components; integrate REST APIs with Axios"
+          "Interface: turning Figma designs into pages that fit every screen",
+          "Components: building parts that are reused across projects",
+          "Integration: REST API connections and error handling",
+          "Search engines: pages that are fast and indexed correctly"
         ],
         "contributions": [
-          "Improved Core Web Vitals by 40% on high-traffic platforms",
-          "Shipped Lidio, Azerlotereya, and BEK/DG Marketplace interfaces",
-          "Supported user-facing features through REST API integration"
+          "Performance: I improved Core Web Vitals by 40% on high-traffic platforms",
+          "Payment projects: I worked on Lidio’s corporate and documentation sites and on Paynet’s corporate site",
+          "Destekbilişim: I set up the frontend architecture of the device buyback panel from scratch",
+          "Hyundai portal: I built the interface of the first version with React and Ant Design"
         ],
         "stack": [
           "React",
@@ -789,55 +982,32 @@
           "TypeScript",
           "Redux",
           "Ant Design",
-          "Axios"
+          "SCSS",
+          "Bootstrap",
+          "ASP.NET"
         ],
         "products": [
+          "Azerlotereya",
+          "GAIN",
+          "Destekbilişim",
           "Lidio Lab",
           "Lidio Site",
-          "Azerlotereya",
-          "BEK Marketplace",
-          "DG Marketplace"
+          "Kemer Country"
         ],
         "from": 2021,
         "to": 2025
-      },
-      {
-        "role": "Teaching Assistant",
-        "company": "Kodluyoruz",
-        "location": "Istanbul",
-        "period": "May 2021 — November 2021",
-        "overview": "I reviewed HTML, CSS, JavaScript, and React code for web development bootcamp students and supported debugging.",
-        "responsibilities": [
-          "Review student code and support debugging",
-          "Mentor on frontend architecture, modern web standards, and capstone projects"
-        ],
-        "contributions": [
-          "Accelerated learning through code review",
-          "Guided capstone work toward better frontend practices"
-        ],
-        "stack": [
-          "React",
-          "HTML",
-          "CSS",
-          "JavaScript"
-        ],
-        "products": [],
-        "from": 2021.3333333333333,
-        "to": 2021.9166666666667
       },
       {
         "role": "Junior Web Developer",
         "company": "Optimist Hub | 360 Kreatif Dijital Ajans",
         "location": "Istanbul",
         "period": "February 2020 — June 2020",
-        "overview": "I turned UI/UX designs into responsive web interfaces for agency clients using HTML, CSS, JavaScript, and Bootstrap.",
+        "overview": "Where I started out, a digital agency. I turned designs made for brands into working web pages.",
         "responsibilities": [
-          "Translate UI/UX designs into responsive web interfaces",
-          "Ship client pages with HTML, CSS, JavaScript, and Bootstrap"
+          "Campaign and corporate pages: interfaces that work well on phones and computers"
         ],
         "contributions": [
-          "Enabled fast iteration on campaign and corporate pages",
-          "Delivered design-to-browser responsive interfaces"
+          "From design to page: I built UI/UX designs with HTML, CSS, JavaScript and Bootstrap"
         ],
         "stack": [
           "HTML",
@@ -848,6 +1018,31 @@
         "products": [],
         "from": 2020.0833333333333,
         "to": 2020.5
+      },
+      {
+        "role": "Volunteer Teaching Assistant",
+        "company": "Kodluyoruz",
+        "location": "Istanbul",
+        "period": "May 2021 — November 2021",
+        "overview": "Kodluyoruz is a community that runs software training. I volunteered for two terms at its web development bootcamp, supporting students.",
+        "responsibilities": [
+          "Debugging: working through the problems students got stuck on",
+          "Good practices: passing on modern web standards"
+        ],
+        "contributions": [
+          "Code review: I gave feedback on HTML, CSS, JavaScript and React assignments",
+          "Mentoring: I guided students on frontend architecture in their capstone projects"
+        ],
+        "stack": [
+          "React",
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "products": [],
+        "from": 2021.3333333333333,
+        "to": 2021.9166666666667,
+        "volunteer": true
       }
     ]
   },
@@ -867,6 +1062,7 @@
           "Ant Design",
           "Material UI",
           "Tailwind",
+          "Bootstrap",
           "SCSS/SASS (BEM)",
           "Styled-components",
           "Figma"
@@ -880,8 +1076,17 @@
           "Redux",
           "Redux Toolkit",
           "Context API",
+          "Axios",
+          "TanStack Query"
+        ]
+      },
+      {
+        "title": "Backend",
+        "items": [
+          ".NET Core",
           "REST API",
-          "Axios"
+          "Supabase",
+          "PostgreSQL"
         ]
       },
       {
@@ -896,7 +1101,9 @@
           "GitHub",
           "ESLint",
           "Jenkins",
-          "CI/CD"
+          "CI/CD",
+          "React Testing Library",
+          "Playwright"
         ]
       },
       {
@@ -912,11 +1119,12 @@
     ]
   },
   "about": {
-    "title": "Hi, I’m Furkan.\nI’m a Senior Frontend Developer. I turn designs into fast interfaces.",
+    "title": "Hi, I’m Furkan.",
     "photoAlt": "Portrait of Furkan Kılıçer",
     "paragraphs": [
-      "I have been at Kartega since 2021. I was one of the key developers who moved a high-traffic B2B commerce admin from a single block to micro-frontends. Build and test time per module went from about 15–20 minutes to 2–3.",
-      "I turn Figma designs into working components and add the reusable ones to the Ophelia design system. I review code and keep an eye on Core Web Vitals. In 2021 I also reviewed code for bootcamp students at Kodluyoruz."
+      "I’m a Senior Frontend Developer with 6 years of experience. At Kartega I build fintech, marketplace and enterprise platforms, and I have worked on over 30 projects.",
+      "I mainly use React, Next.js and TypeScript. I have also built projects with Bootstrap and .NET Core, and worked on AI integrations. I’m open to new ideas and technologies.",
+      "I take screens from Figma to production and turn the shared parts into reusable components. On high-traffic platforms I improved Core Web Vitals by 40%."
     ],
     "contact": {
       "title": "CV and contact",
@@ -928,7 +1136,7 @@
     },
     "path": {
       "work": "Work",
-      "education": "Education and language",
+      "education": "Education, volunteering and language",
       "more": "Full experience",
       "entries": [
         {
@@ -938,7 +1146,7 @@
         },
         {
           "name": "English",
-          "detail": "Intermediate, comfortable with technical reading",
+          "detail": "B1, comfortable reading technical documentation",
           "years": "",
           "mark": "EN"
         }
@@ -981,7 +1189,7 @@
         },
         {
           "question": "Which technologies does Furkan work with?",
-          "answer": "Mainly React, Next.js and TypeScript. Redux Toolkit and the Context API for state, Tailwind, Ant Design and the Ophelia design system for the interface, and Webpack 5 Module Federation for micro-frontends."
+          "answer": "Mainly React, Next.js and TypeScript. Redux Toolkit and the Context API for state, Axios and TanStack Query for data, Tailwind, Ant Design and the Ophelia design system for the interface, React Testing Library and Playwright for tests, and Webpack 5 Module Federation for micro-frontends. Furkan has also worked with Bootstrap and .NET Core. Furkan has built AI integrations too."
         },
         {
           "question": "Does Furkan have micro-frontend experience?",
@@ -989,7 +1197,7 @@
         },
         {
           "question": "Which projects has Furkan worked on?",
-          "answer": "Lidio, Paynet, Azerlotereya, BEK Marketplace, GAIN, Hyundai, Kemer Country and THY Opet are some of the projects whose interfaces Furkan worked on. All of them are on the Projects page."
+          "answer": "Furkan has worked on more than 30 projects at Kartega. Laviya, Ahenka, Lidio, Paynet, Azerlotereya, BEK Marketplace, GAİN, Hyundai, Kemer Country and THY Opet are some of them. Selected work is described on the Projects page. Outside Kartega, Furkan built the website and admin panel of Diamond PPF Turkey from scratch, alone."
         },
         {
           "question": "How do I contact Furkan Kılıçer?",

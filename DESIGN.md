@@ -23,7 +23,8 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 
 | Moment | What moves | Timing |
 | --- | --- | --- |
-| Hover a toy | The name grows over, the toy's name is mown | about 0.4 s |
+| First look | A photo of the lawn (`public/lawn/`) until the 3D is there. Its first frame is the same picture, blade by blade; then the wind gets up, the name is mown and the toys pop up one by one. After any change to the grass, make the photos again: `node scripts/lawn-still.mjs` | 1.3 s (`CUT`, `POP` in `scene.ts`) |
+| Hover a toy | It hops and its label turns yellow; the name in the grass stays | at once |
 | Open | The world pans (`.world`, one transform) | 950 ms ease-in-out |
 | | Toys move into the strip | tied to the pan, same start and end |
 | | Page content rises 20 px, 50 ms apart, at most 5 steps | from 600 ms |
@@ -54,7 +55,7 @@ A version with a design canvas instead of grass is on the local branch `yedek/tu
 | Page layout | `src/components/panels/` |
 | Pan speed and easing | `.world` in `src/app/globals.css` (keep `.room`'s delay equal to it; the toys follow by themselves) |
 
-About is one long row: badge, introduction, contact, work and education, featured projects on a washing line, films. The projects are chosen in `panels/about-data.ts`; the CV link there is still a placeholder. The film posters (`public/about/films/`) are the official ones and belong to their studios.
+About is one long row: badge, introduction, contact, work and education, featured projects as coloured panels of which one is open, films. The projects are chosen in `panels/about-data.ts`; the CV link there is still a placeholder. The film posters (`public/about/films/`) are the official ones and belong to their studios.
 
 The page starts with a name badge on a lanyard (`panels/Badge.tsx`, photo in `public/furkan.webp`). A small rope simulation, no library, lets it fall in, swing, stretch and be thrown; a click turns it to a QR code (`public/contact-qr.svg`) that saves the contact. If phone or email change, that file has to be made again.
 
@@ -64,9 +65,9 @@ Experience is the stump from the lawn, cut open (`panels/Experience.tsx`). The t
 
 Expertise is the toolbox from the lawn (`panels/Expertise.tsx`): a drawer for every group, and the group being read has its drawer open. Tools are logos made of thick plastic, from `public/tools.svg`; colours and names are in `panels/expertise-data.ts`. A tool that appears in a project's `stack` can be picked and shows up to five of those projects.
 
-Projects is the crate from the lawn (`panels/Projects.tsx`) with a sleeve for every project. Projects pass beside it grouped by the year they ended, read from `period` ("2024 — Present" has no end and comes first); a year has one of the crate's five colours, and its sleeves are painted while it is read. The project under the pointer rises in the crate and beside it; clicking a sleeve goes to it. The first of a year is large: one with a `mobile` picture if there is one, confidential work comes last. Project pages use the same colours, show the stack as plastic logos and end with the next project in the crate.
+Projects is the crate from the lawn (`panels/Projects.tsx`) with a sleeve for every project. Projects pass beside it in groups: `group` on every project, titles and order in `products.groups` in the locales. A group has one of the crate's colours, and its sleeves are painted while it is read. Projects carry no years. The project under the pointer rises in the crate and beside it; clicking a sleeve goes to it. The first of a group is large: one with a `mobile` picture if there is one, confidential work comes last. Project pages use the same colours and all tell their story in the same order: role and status, overview, problem, key features, contribution, stack as plastic logos, next project. The devices stand on a stage in the project's colour. A point written as "Name: what it does" or "Problem; solution" gets its first half in bold. `architecture` and `challenges` are optional in the locales and only shown where there is something true to say.
 
-Architecture is the stack of blocks from the lawn (`panels/Architecture.tsx`): the same six blocks rebuild themselves into the architecture being read. Texts are `architecture.steps` in the locales; where the blocks lie in every step is `PLACES`, in the same order. To add a step, add one to both locales and to `PLACES`. The App Router step describes this site; keep it true when the site changes.
+Architecture is the stack of blocks from the lawn (`panels/Architecture.tsx`): the same six blocks rebuild themselves into the architecture being read. Texts are `architecture.steps` in the locales; where the blocks lie in every step is `PLACES`, in the same order. To add a step, add one to both locales and to `PLACES`. Every step rests on a real project: facts about versions, package counts and layers have to stay true. The last step describes this site; keep it true when the site changes.
 
 Contact is the mailbox from the lawn (`panels/Contact.tsx`) and a letter to write. The flag goes up once there is text; posting drops an envelope in the slot and opens the visitor's own mail app with the letter in it. The site itself sends and stores nothing.
 
@@ -78,7 +79,7 @@ The same lawn with 404 mown into it (`NotFoundPage.tsx`, `lost` in `Lawn.tsx`). 
 
 ## Search
 
-- Turkish is `/`, English is `/en`. The language button changes the address without loading anything; who chose English before is sent from `/` to `/en`.
+- Turkish is `/`, English is `/en`. The language button changes the address without loading anything; At `/` a visitor gets the language chosen before, or else the browser's: Turkish browsers stay, all others go to `/en`. Search engines are left where they are, so both addresses stay in their results. `/en` is always English.
 - Titles and descriptions are `meta` in the locales; the rest of the metadata and the structured data are in `src/lib/seo.ts`.
 - The questions on the Contact page (`contact.faq` in the locales) are also the FAQ structured data. Keep them true: search and AI assistants quote them.
 - `/llms.txt` is the site as plain text for language models, made from the English locale.
@@ -87,7 +88,7 @@ The same lawn with 404 mown into it (`NotFoundPage.tsx`, `lost` in `Lawn.tsx`). 
 
 - Closed pages are not laid out (`content-visibility: hidden` on `.room`); a page is when it opens, and on a phone only the parts near the screen. A page makes its project pictures on the first visit to it.
 - The lawn sets itself up in small steps with a pause between them (`breathe` in `scene.ts`), so a phone stays responsive. The toys share one material.
-- Three.js loads after the page, when the browser is idle. Without WebGL, or with data saver on, the same links work on a plain green lawn.
-- On a computer drawing drops to 30 fps after 5 idle seconds. On a phone the wind dies down after 2 seconds without a touch and drawing stops until the next one. Nothing is drawn in a hidden tab. Slow devices get fewer blades of grass.
+- Three.js loads after the page, when the browser is idle. Until then, without WebGL, or with data saver on, the same links work on a mown lawn drawn in CSS (background of `.lawn`).
+- Beside a page only the strip in view is drawn (scissor in `render`); drawing all of it made pages stutter. On a computer drawing drops to 30 fps after 5 idle seconds, beside a page after 1.5, and screens above 100 Hz get every other frame. On a phone the wind dies down after 2 seconds without a touch and drawing stops until the next one. Nothing is drawn in a hidden tab. Slow devices get fewer blades of grass.
 - Project pictures load on the first visit to a page that shows them.
 - Projects are shown on a laptop and a phone drawn in CSS (`panels/Devices.tsx`). Pictures: `public/products/web/` (1440 x 760 page) and `public/products/mobile/` (390 x 800 page plus 44 px on top for the status bar), set per project as `image` and `mobile` in the locales. No `mobile`: laptop only. `overlay`: confidential, both screens blank.

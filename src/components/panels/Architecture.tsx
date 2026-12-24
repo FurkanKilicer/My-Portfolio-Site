@@ -18,6 +18,14 @@ type Place = [x: number, y: number, w: number, h: number, part?: number];
  * Later ones lie on top. Blocks that are left out shrink away.
  */
 const PLACES: { blocks: Partial<Record<Block, Place>>; fused?: boolean; nested?: boolean; tool?: string }[] = [
+  {
+    blocks: {
+      host: [4, 8, 44, 37, 0],
+      cart: [52, 8, 44, 37, 1],
+      catalog: [4, 50, 44, 37, 2],
+      dashboard: [52, 50, 44, 37, 3],
+    },
+  },
   // One block: the parts of the next step are in it, not yet apart.
   {
     fused: true,
@@ -38,6 +46,31 @@ const PLACES: { blocks: Partial<Record<Block, Place>>; fused?: boolean; nested?:
       shared: [6, 70, 88, 17, 4],
     },
   },
+  // What people touch on top, the cache between, what is stored below.
+  {
+    tool: "Supabase",
+    blocks: {
+      host: [4, 8, 44, 24, 0],
+      pink: [52, 8, 44, 24, 1],
+      cart: [4, 37, 92, 18, 2],
+      dashboard: [4, 60, 44, 27, 3],
+      catalog: [52, 60, 44, 27, 4],
+    },
+  },
+  // A request has to get through every layer, from the outside in.
+  {
+    nested: true,
+    blocks: {
+      catalog: [4, 6, 92, 84, 0],
+      cart: [12, 22, 76, 61, 1],
+      host: [20, 38, 60, 38, 2],
+      dashboard: [28, 54, 44, 15, 3],
+    },
+  },
+  {
+    tool: "SignalR",
+    blocks: { host: [4, 12, 92, 20, 0], pink: [4, 38, 44, 20, 1], cart: [52, 38, 44, 20, 2], dashboard: [24, 64, 52, 20, 3] },
+  },
   {
     nested: true,
     tool: "Next.js",
@@ -46,19 +79,6 @@ const PLACES: { blocks: Partial<Record<Block, Place>>; fused?: boolean; nested?:
       shared: [12, 22, 76, 61, 1],
       catalog: [20, 38, 60, 38, 2],
       dashboard: [28, 54, 44, 15, 3],
-    },
-  },
-  { blocks: { host: [4, 12, 52, 20, 0], cart: [24, 38, 52, 20, 1], dashboard: [44, 64, 52, 20, 2] } },
-  { tool: "Redux", blocks: { host: [4, 12, 92, 20, 0], pink: [20, 38, 60, 20, 1], dashboard: [34, 64, 32, 20, 2] } },
-  {
-    tool: "Ophelia",
-    blocks: {
-      host: [24, 6, 52, 18, 2],
-      catalog: [15, 29, 33.5, 15, 1],
-      cart: [51.5, 29, 33.5, 15, 1],
-      dashboard: [9, 49, 39.5, 15, 1],
-      pink: [51.5, 49, 39.5, 15, 1],
-      shared: [4, 69, 92, 17, 0],
     },
   },
 ];
@@ -101,7 +121,7 @@ function Chapter({ step, index, pictures }: { step: Step; index: number; picture
           ))}
         </ul>
       ) : null}
-      {index === 1 ? (
+      {index === 2 ? (
         <div className="mt-8 max-w-md">
           <BuildTime />
         </div>

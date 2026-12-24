@@ -30,7 +30,7 @@ export function GET() {
     "## Projects",
     t.products.items
       // Confidential work stays a name
-      .map((item) => `- ${item.name} (${item.period})${"overlay" in item ? "" : `: ${item.tagline}. ${item.stack.join(", ")}`}`)
+      .map((item) => `- ${item.name}${"overlay" in item ? "" : `: ${item.tagline}. ${item.stack.join(", ")}`}`)
       .join("\n"),
     "## Questions",
     ...t.contact.faq.items.map(({ question, answer }) => `### ${question}\n${answer}`),

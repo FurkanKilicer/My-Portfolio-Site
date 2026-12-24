@@ -28,6 +28,9 @@ export function Lawn({ side, current, lost }: { side: Side | null; current: stri
       if (cancelled) return;
       if (connection?.saveData) return setPlain(true);
       try {
+        // Side by side with Three.js, not after it
+        const toys = fetch("/toys.bin");
+        toys.catch(() => {}); // reported where it is awaited
         // The lawn is mown from the real letters, so their font has to be there first.
         const [{ createLawn }] = await Promise.all([import("./scene"), document.fonts.ready]);
         if (cancelled || !canvas.current) return;
@@ -35,6 +38,7 @@ export function Lawn({ side, current, lost }: { side: Side | null; current: stri
           canvas: canvas.current,
           heading: heading.current!,
           labels: [...nav.current!.querySelectorAll("a")],
+          toys,
           // A toy is its label's link
           onOpen: (id) => nav.current?.querySelector<HTMLElement>(`a[href$="#${id}"]`)?.click(),
           onHome: closePanel,
@@ -78,25 +82,30 @@ export function Lawn({ side, current, lost }: { side: Side | null; current: stri
         aria-hidden
         // The browser would take focus away from the page a tap has just opened.
         onMouseDown={(e) => e.preventDefault()}
-        className={`absolute inset-0 h-full w-full touch-none transition-opacity duration-500 ${ready ? "" : "opacity-0"}`}
+        className={`absolute inset-0 h-full w-full touch-none transition-opacity duration-200 ${ready ? "" : "opacity-0"}`}
       />
 
       <div className={`pointer-events-none absolute inset-x-0 px-4 text-center md:top-[47%] md:-translate-y-1/2 ${lost ? "top-[14%]" : "top-[13%]"}`}>
-        <h1
-          ref={heading}
-          className={`display text-mown transition-opacity duration-500 ${
+        {/* The flat name wipes in, and is wiped away again where the mower has cut it into the grass */}
+        <div
+          className={`name-box ${ready ? "name-out" : ""} ${
             lost ? "text-[min(34vw,19vh)] md:text-[min(16vw,23vh)]" : "text-[16.5vw] md:text-[min(10.4vw,24vh)]"
-          } ${ready ? "opacity-0" : ""}`}
+          }`}
         >
-          {(lost ? t.notFound.code : t.hero.name).split(" ").map((word) => (
-            <span key={word}>
-              <span data-word className="inline-block">
-                {word}
-              </span>{" "}
-            </span>
-          ))}
-        </h1>
-        <p className="lawn-text mt-[1.2vh] text-[3.6vw] font-bold md:mt-[2vh] md:text-2xl">
+          <h1
+            ref={heading}
+            className="display name-in text-mown"
+          >
+            {(lost ? t.notFound.code : t.hero.name).split(" ").map((word) => (
+              <span key={word}>
+                <span data-word className="inline-block">
+                  {word}
+                </span>{" "}
+              </span>
+            ))}
+          </h1>
+        </div>
+        <p className="lawn-text name-in is-second mt-[1.2vh] text-[3.6vw] font-bold md:mt-[2vh] md:text-2xl">
           {lost ? t.notFound.title : t.hero.role}
         </p>
         {lost ? (

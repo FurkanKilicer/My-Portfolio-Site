@@ -38,6 +38,23 @@ const ORDER: LawnId[] = [
 const VIEW_HEIGHT = 20; // world units from top to bottom of the screen
 const TILT = MathUtils.degToRad(60);
 const TRAIL_SIZE = 256;
+// The page first shows a photo of this lawn (scripts/lawn-still.mjs). The first frame is the same picture; then, in
+// seconds: the wind gets up, the name is mown and the toys pop up one by one.
+const CUT = { first: 0.3, takes: 0.5 }; // with .name-out in the stylesheet, which takes the flat name away behind it
+const POP = { first: 0.35, next: 0.09, takes: 0.55 };
+/** 0 to 1, going a little too far before it settles. */
+const spring = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+
+/** Random numbers that are the same every time for the same spot (mulberry32). */
+const diceAt = (x: number, y: number) => {
+  let seed = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
 
 const raw = (hex: string) => {
   // Lawn shaders write display colours directly, so undo three's linear conversion.
@@ -56,8 +73,8 @@ const COMMON = /* glsl */ `
   uniform vec3 uMown[2];
   uniform vec2 uEdge;
   uniform sampler2D uName;
-  uniform sampler2D uWord;
   uniform sampler2D uTrail;
+  uniform float uCut;
 
   float shadeAt(vec2 p) {
     float shade = 0.0;
@@ -76,15 +93,17 @@ const COMMON = /* glsl */ `
     float wave = sin(dot(p, vec2(0.36, 0.2)) - uTime * 1.05 + sin(p.y * 0.3 + uTime * 0.21) * 1.2 + sin(p.x * 0.17) * 0.8);
     return smoothstep(-0.35, 1.0, wave);
   }
-  float cutAt(vec2 uv, float swap) {
-    float letters = mix(texture2D(uName, uv).a, texture2D(uWord, uv).a, swap);
+  float cutAt(vec2 uv, float over) {
+    float letters = texture2D(uName, uv).a * (1.0 - over);
+    // The first time the mower comes from the left
+    letters *= clamp((uCut * 1.25 - uv.x) * 4.0, 0.0, 1.0);
     return max(letters, smoothstep(0.12, 0.4, texture2D(uTrail, uv).g));
   }
   // Tall grass throws its shadow into what is mown, so letters look carved.
-  vec3 mownAt(vec2 uv, float swap) {
+  vec3 mownAt(vec2 uv, float over) {
     vec3 mown = mix(uMown[0], uMown[1], uNight);
     vec3 shaded = mix(vec3(0.56, 0.75, 0.36), vec3(0.2, 0.52, 0.45), uNight);
-    return mix(shaded, mown, cutAt(uv + uEdge, swap));
+    return mix(shaded, mown, cutAt(uv + uEdge, over));
   }
 `;
 
@@ -95,7 +114,7 @@ const BLADE_VERTEX = /* glsl */ `
   uniform float uPointerOn;
   uniform float uBlade;
   uniform vec2 uPointer;
-  uniform float uSwap;
+  uniform float uOver;
   varying vec3 vColor;
   varying float vSide;
 
@@ -103,9 +122,9 @@ const BLADE_VERTEX = /* glsl */ `
     vec2 p = aOffset;
     vec4 base = projectionMatrix * viewMatrix * vec4(p.x, 0.0, p.y, 1.0);
     vec2 uv = base.xy / base.w * 0.5 + 0.5;
-    // Blade by blade, one word grows back while the other is mown.
-    float swap = clamp(uSwap * 1.6 - aRandom.z * 0.6, 0.0, 1.0);
-    float mown = smoothstep(0.35, 0.65, cutAt(uv, swap));
+    // The name grows over blade by blade.
+    float grown = clamp(uOver * 1.6 - aRandom.z * 0.6, 0.0, 1.0);
+    float mown = smoothstep(0.35, 0.65, cutAt(uv, grown));
     float pressed = smoothstep(0.08, 0.7, texture2D(uTrail, uv).r);
     float ground = patchAt(p);
     float wind = windAt(p);
@@ -128,7 +147,7 @@ const BLADE_VERTEX = /* glsl */ `
     // A blade that would fall over a letter is kept short, so the name stays readable.
     vec4 tip = projectionMatrix * viewMatrix * vec4(p.x + bend.x * height, height * 0.8, p.y + bend.y * height, 1.0);
     vec2 tipUv = tip.xy / tip.w * 0.5 + 0.5;
-    float over = max(cutAt(tipUv, swap), cutAt(mix(uv, tipUv, 0.55), swap));
+    float over = max(cutAt(tipUv, grown), cutAt(mix(uv, tipUv, 0.55), grown));
     height *= 1.0 - 0.72 * over * (1.0 - mown);
 
     float y = position.y;
@@ -143,7 +162,7 @@ const BLADE_VERTEX = /* glsl */ `
     vec3 grass = mix(uRoot[n], body, smoothstep(0.0, 0.62, y));
     // Light catches the tips, most of all on the crest of a gust.
     grass = mix(grass, uTip[n], smoothstep(0.45, 1.0, y) * (0.2 + 0.16 * aRandom.y + 0.42 * wind));
-    vec3 cut = mownAt(uv, uSwap) * (0.94 + 0.08 * aRandom.z);
+    vec3 cut = mownAt(uv, uOver) * (0.94 + 0.08 * aRandom.z);
     vColor = mix(grass, cut, mown) * shadeAt(p);
     vSide = position.x * 2.0 * (1.0 - mown);
     gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
@@ -170,14 +189,14 @@ const SOIL_VERTEX = /* glsl */ `
 
 const SOIL_FRAGMENT = /* glsl */ `
   ${COMMON}
-  uniform float uSwap;
+  uniform float uOver;
   varying vec2 vPlace;
   varying vec4 vClip;
   void main() {
     vec2 uv = vClip.xy / vClip.w * 0.5 + 0.5;
     vec3 grass = mix(uRoot[0], uRoot[1], uNight);
-    vec3 cut = mownAt(uv, uSwap) * 0.96;
-    gl_FragColor = vec4(mix(grass, cut, cutAt(uv, uSwap)) * shadeAt(vPlace), 1.0);
+    vec3 cut = mownAt(uv, uOver) * 0.96;
+    gl_FragColor = vec4(mix(grass, cut, cutAt(uv, uOver)) * shadeAt(vPlace), 1.0);
   }
 `;
 
@@ -234,18 +253,20 @@ type Options = {
   heading: HTMLElement;
   labels: HTMLElement[];
   onOpen: (id: LawnId) => void;
+  /** The file with the toys, already on its way. */
+  toys: Promise<Response>;
   /** The lawn itself was clicked while a page is open. */
   onHome: () => void;
 };
 
-export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Options) {
+export async function createLawn({ canvas, heading, labels, toys: file, onOpen, onHome }: Options) {
   // Setting up in one go blocks a phone for half a second; this lets taps in between the steps.
   const breathe = () => new Promise((resolve) => setTimeout(resolve));
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lowPower = (navigator.hardwareConcurrency ?? 8) <= 4;
 
-  // The file loads while the rest is being set up
-  const opening = openToys();
+  // Unpacked while the rest is being set up
+  const opening = openToys(file);
   opening.catch(() => {}); // reported where it is awaited
   await breathe();
   const renderer = new WebGLRenderer({ canvas, antialias: !lowPower });
@@ -270,7 +291,6 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     return texture;
   };
   const nameTexture = maskTexture();
-  const wordTexture = maskTexture();
   const trailCanvas = document.createElement("canvas");
   trailCanvas.width = trailCanvas.height = TRAIL_SIZE;
   // red: grass pressed by passing over it, green: grass cut by dragging
@@ -290,8 +310,10 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     uBlade: { value: 1 },
     uItems: { value: LAWN_ITEMS.map(() => new Vector3(0, 0, 1)) },
     uName: { value: nameTexture as Texture },
-    uWord: { value: wordTexture as Texture },
-    uSwap: { value: 0 },
+    /** How far the name is grown over, 0 to 1: beside a page there is only grass */
+    uOver: { value: 0 },
+    /** How far the name is mown, 0 to 1 */
+    uCut: { value: 0 },
     uTrail: { value: trailTexture as Texture },
     uSize: { value: 20 },
     // Each pair: day, night
@@ -360,12 +382,11 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
   let pan: Animation | undefined; // the CSS transition that slides the page
   let gathering = false; // toys are on their way to toX/toZ and ignore each other
   let size = 1;
-  let word = ""; // what the lawn should say; empty is the name
-  let painted = "";
   let hover = -1;
   let drawing = false;
   let slowFrames = 0;
-  let pace = 1; // of the wind, 0 to 1
+  let age = reduce ? Infinity : 0; // seconds since the lawn was first seen
+  let pace = 0; // of the wind, 0 to 1
   let trailDirty = false;
   let cutFade = 0;
   let drag: { toy: number; pointer: number; startX: number; startY: number; moved: boolean } | null = null;
@@ -434,9 +455,9 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     shownFrom = { ...shown };
   };
 
-  type Print = { text: string; left: number; top: number; width: number; height: number };
-  const paintMask = (texture: CanvasTexture, prints: Print[]) => {
-    const mask = texture.image as HTMLCanvasElement;
+  const paintName = () => {
+    const origin = canvas.getBoundingClientRect();
+    const mask = nameTexture.image as HTMLCanvasElement;
     const ratio = Math.min(1.5, 1800 / width);
     mask.width = Math.round(width * ratio);
     mask.height = Math.round(height * ratio);
@@ -449,73 +470,47 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     ctx.fontStretch = "expanded";
     ctx.letterSpacing = style.letterSpacing;
-    for (const print of prints) {
-      const metrics = ctx.measureText(print.text);
+    for (const el of heading.querySelectorAll<HTMLElement>("[data-word]")) {
+      const text = el.textContent!;
+      const rect = el.getBoundingClientRect();
+      const metrics = ctx.measureText(text);
       const line = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent;
-      // A width of 0 means: natural width, centred on `left`, no wider than the lawn allows.
-      const wide = print.width || Math.min(metrics.width, width * 0.86);
-      const tall = print.width ? 1 : wide / metrics.width;
       ctx.save();
-      ctx.translate(
-        print.width ? print.left : print.left - wide / 2,
-        print.top + (print.height - line * tall) / 2 + metrics.fontBoundingBoxAscent * tall,
-      );
-      ctx.scale(wide / metrics.width, tall);
-      ctx.fillText(print.text, 0, 0);
+      ctx.translate(rect.left - origin.left, rect.top - origin.top + (rect.height - line) / 2 + metrics.fontBoundingBoxAscent);
+      ctx.scale(rect.width / metrics.width, 1);
+      ctx.fillText(text, 0, 0);
       ctx.restore();
     }
-    texture.dispose();
-    texture.needsUpdate = true;
-  };
-  const paintName = () => {
-    const origin = canvas.getBoundingClientRect();
-    paintMask(
-      nameTexture,
-      [...heading.querySelectorAll<HTMLElement>("[data-word]")].map((el) => {
-        const rect = el.getBoundingClientRect();
-        return {
-          text: el.textContent!,
-          left: rect.left - origin.left,
-          top: rect.top - origin.top,
-          width: rect.width,
-          height: rect.height,
-        };
-      }),
-    );
-  };
-  const paintWord = () => {
-    const origin = canvas.getBoundingClientRect();
-    const rect = heading.getBoundingClientRect();
-    paintMask(wordTexture, [
-      { text: word, left: width / 2, top: rect.top - origin.top, width: 0, height: rect.height },
-    ]);
-    painted = word;
+    nameTexture.dispose();
+    nameTexture.needsUpdate = true;
   };
 
   const plant = () => {
     // Small letters need finer grass; a phone shows less lawn, so the count stays lower anyway.
-    const spacing = (lowPower ? 0.2 : 0.15) * (width < 768 ? 0.78 : 1);
-    const x0 = bounds.left - 1;
-    const z0 = bounds.top - 1;
-    const cols = Math.ceil((bounds.right - bounds.left + 2) / spacing);
-    const rows = Math.ceil((bounds.bottom - bounds.top + 3) / spacing);
+    const spacing = width < 768 ? 0.117 : 0.15;
+    // Counted from the middle of the world, so every screen has the same blades in the same places, and so has the photo.
+    const first = Math.floor((bounds.left - 1) / spacing);
+    const cols = Math.ceil((bounds.right + 1) / spacing) - first;
+    const top = Math.floor((bounds.top - 1) / spacing);
+    const rows = Math.ceil((bounds.bottom + 2) / spacing) - top;
     bladeCount = cols * rows;
+    // Shuffled, so lowering the count thins the lawn evenly instead of leaving a bald strip.
+    const order = Uint32Array.from({ length: bladeCount }, (_, i) => i);
+    for (let i = bladeCount - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
     const offsets = new Float32Array(bladeCount * 2);
     const randoms = new Float32Array(bladeCount * 3);
     for (let i = 0; i < bladeCount; i++) {
-      offsets[i * 2] = x0 + ((i % cols) + Math.random()) * spacing;
-      offsets[i * 2 + 1] = z0 + (Math.floor(i / cols) + Math.random()) * spacing;
-      for (let k = 0; k < 3; k++) randoms[i * 3 + k] = Math.random();
+      const col = first + (order[i] % cols);
+      const row = top + Math.floor(order[i] / cols);
+      const dice = diceAt(col, row);
+      offsets[i * 2] = (col + dice()) * spacing;
+      offsets[i * 2 + 1] = (row + dice()) * spacing;
+      for (let k = 0; k < 3; k++) randoms[i * 3 + k] = dice();
     }
-    // Shuffled, so lowering the count thins the lawn evenly instead of leaving a bald strip.
-    for (let i = bladeCount - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      for (let k = 0; k < 2; k++) {
-        const t = offsets[i * 2 + k];
-        offsets[i * 2 + k] = offsets[j * 2 + k];
-        offsets[j * 2 + k] = t;
-      }
-    }
+    if (lowPower) bladeCount = Math.floor(bladeCount * 0.56);
     const geometry = new InstancedBufferGeometry();
     geometry.setAttribute(
       "position",
@@ -561,7 +556,6 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     uniforms.uEdge.value.set(-(narrow ? 3 : 7) / w, (narrow ? 2 : 5) / h);
     radius = narrow ? Math.min(1.15, ((w / h) * VIEW_HEIGHT) / 8.2) : 1.5;
     arrange(true);
-    painted = "";
     return true;
   };
 
@@ -617,14 +611,15 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
       toy.wobbleVelocity += (-toy.wobble * 150 - toy.wobbleVelocity * 8) * dt;
       toy.wobble += toy.wobbleVelocity * dt;
 
-      toy.group.scale.setScalar(toy.size);
-      toy.group.position.set(toy.x, toy.size * 0.82 + toy.lift, toy.z);
+      const grown = toy.size * spring(MathUtils.clamp((age - POP.first - POP.next * i) / POP.takes, 0, 1));
+      toy.group.scale.setScalar(Math.max(grown, 0.001));
+      toy.group.position.set(toy.x, grown * 0.82 + toy.lift, toy.z);
       toy.group.rotation.set(
         MathUtils.clamp(toy.vz * 0.03, -0.4, 0.4),
         0,
         MathUtils.clamp(-toy.vx * 0.03, -0.4, 0.4) + toy.wobble,
       );
-      uniforms.uItems.value[i].set(toy.x, toy.z, toy.size * (1 - Math.min(toy.lift, 1.2) * 0.25));
+      uniforms.uItems.value[i].set(toy.x, toy.z, Math.max(grown, 0.001) * (1 - Math.min(toy.lift, 1.2) * 0.25));
     });
 
     if (gathering) {
@@ -732,14 +727,14 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     sky.color.setRGB(1 - n * 0.5, 1 - n * 0.3, 1);
     sun.intensity = MathUtils.lerp(2.6, 1.7, n);
     sun.color.setRGB(1 - n * 0.45, 0.92 - n * 0.2, 0.78 + n * 0.22);
+    age += dt;
+    uniforms.uCut.value = MathUtils.clamp((age - CUT.first) / CUT.takes, 0, 1);
+    flies.visible = age > 0; // not in the photo
     step(dt);
     fadeTrail(dt);
 
-    // One word at a time: the last one grows over before the next is mown.
-    const swap = uniforms.uSwap;
-    if (word && word !== painted && swap.value < 0.03) paintWord();
-    const swapTo = word && word === painted ? 1 : 0;
-    swap.value = reduce ? swapTo : MathUtils.damp(swap.value, swapTo, swapTo ? 7 : 11, dt);
+    const over = side ? 1 : 0;
+    uniforms.uOver.value = reduce ? over : MathUtils.damp(uniforms.uOver.value, over, over ? 7 : 11, dt);
 
     const look = uniforms.uPointer.value;
     pupils.forEach((pupil, i) => {
@@ -750,19 +745,26 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
       pupil.position.y = MathUtils.damp(pupil.position.y, pupilHome[i].y + (dy / reach) * pupilReach, 12, dt);
     });
     pinLabels();
+    // Beside a page only a strip of the lawn is in view. Drawing the rest as well is what made pages stutter.
+    const strip = side && !gathering;
+    renderer.setScissorTest(!!strip);
+    if (strip) renderer.setScissor(view.x - 2, height - view.y - view.h - 2, view.w + 4, view.h + 4);
     renderer.render(scene, camera);
   };
 
   const loop = (now: number) => {
     const elapsed = now - last;
     raf = width < 768 && now - lastInput > 4500 ? 0 : requestAnimationFrame(loop);
-    // Nobody is playing: half the frames are enough for wind.
-    if (now - lastInput > 5000 && elapsed < 30) return;
+    // Nobody is playing: half the frames are enough for wind. Beside a page that is so sooner, the page needs them more.
+    const calm = now - lastInput > (side ? 1500 : 5000);
+    if (calm && elapsed < 30) return;
+    // A 120 or 144 Hz screen gets every other frame; only toys that travel with the page need them all.
+    if (elapsed < 10 && !gathering && !drag) return;
     last = now;
     render(Math.min(elapsed / 1000, 0.04));
 
-    // Still slow after a second: thin the lawn, down to a third.
-    slowFrames = elapsed > 24 && elapsed < 200 && now - lastInput < 5000 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    // Still slow after a second: thin the lawn, down to a third. Half the frames on purpose is not slow.
+    slowFrames = elapsed > 24 && elapsed < 200 && !calm ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 40 && blades.geometry.instanceCount > bladeCount / 3) {
       blades.geometry.instanceCount = Math.floor(blades.geometry.instanceCount * 0.75);
       slowFrames = 0;
@@ -816,7 +818,6 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     labels[i]?.classList.add("is-hot");
     hover = i;
     poke(i);
-    if (!side) word = i >= 0 ? labels[i].textContent! : "";
     canvas.style.cursor = i >= 0 ? "pointer" : "";
   };
 
@@ -830,7 +831,6 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
     if (drag) {
       if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true;
       if (side || gathering) drag.moved = false;
-      if (drag.moved) word = "";
       if (drag.moved) canvas.style.cursor = "grabbing";
       return;
     }
@@ -936,8 +936,6 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
       drawing = false;
       setHover(-1);
       wake();
-      // The strip is plain grass: a blank word lets the name grow over.
-      word = side ? " " : "";
       pan = canvas
         .closest(".world")
         ?.getAnimations()
@@ -970,7 +968,6 @@ export async function createLawn({ canvas, heading, labels, onOpen, onHome }: Op
         }
       });
       nameTexture.dispose();
-      wordTexture.dispose();
       trailTexture.dispose();
       renderer.dispose();
     },

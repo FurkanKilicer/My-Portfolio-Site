@@ -7,8 +7,8 @@ import type { LawnId } from "./items";
  */
 
 /** Reads the toys one after the other, in the order of LAWN_ITEMS. */
-export async function openToys() {
-  const response = await fetch("/toys.bin");
+export async function openToys(loading: Promise<Response>) {
+  const response = await loading;
   if (!response.ok || !response.body) throw new Error("toys.bin");
   const file = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const view = new DataView(file);

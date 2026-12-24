@@ -10,7 +10,7 @@ import type { Messages } from "@/i18n/messages";
 
 type Group = Messages["expertise"]["groups"][number];
 
-const COLOURS = ["#3f51ff", "var(--dashboard)", "var(--cart)", "#ff8fc0"];
+const COLOURS = ["#3f51ff", "var(--dashboard)", "var(--catalog)", "var(--cart)", "#ff8fc0"];
 
 const lookOf = (name: string) => {
   const { mark, colour } = TOOLS[name] ?? { mark: "frame", colour: "ink" };

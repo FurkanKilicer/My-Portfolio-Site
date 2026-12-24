@@ -4,6 +4,7 @@ import Image from "next/image";
 import { LOGOS } from "@/components/panels/about-data";
 import { BuildTime } from "@/components/panels/BuildTime";
 import { Devices } from "@/components/panels/Devices";
+import { Point } from "@/components/panels/Projects";
 import { useReading } from "@/components/panels/useReading";
 import { useI18n } from "@/i18n/LanguageProvider";
 import type { Messages } from "@/i18n/messages";
@@ -90,7 +91,7 @@ function List({ items }: { items: string[] }) {
   return (
     <ul className="xp-list">
       {items.map((item) => (
-        <li key={item}>{item}</li>
+        <Point key={item} text={item} />
       ))}
     </ul>
   );

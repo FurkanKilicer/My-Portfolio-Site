@@ -10,6 +10,8 @@ export function Devices({ item, wide = false, large = false }: { item: Item; wid
   const secret = "overlay" in item ? item.overlay : undefined;
   const alt = large ? `${item.name}: ${item.tagline}` : "";
   const phone = !!(mobile || secret);
+  // The big ones are what a page opens with, so they do not wait
+  const loading = large || wide ? "eager" : "lazy";
   return (
     <div className={`devices ${phone ? "" : "is-solo"}`}>
       <div className="laptop">
@@ -19,6 +21,7 @@ export function Devices({ item, wide = false, large = false }: { item: Item; wid
               src={web}
               alt={alt}
               fill
+              loading={loading}
               sizes={large || wide ? "(min-width: 768px) 800px, 76vw" : "(min-width: 768px) 420px, 38vw"}
               className="object-cover object-top"
             />
@@ -32,7 +35,7 @@ export function Devices({ item, wide = false, large = false }: { item: Item; wid
         <div className="phone">
           <div className="phone-screen">
             {mobile ? (
-              <Image src={mobile} alt="" fill sizes={large || wide ? "240px" : "130px"} className="object-cover object-top" />
+              <Image src={mobile} alt="" fill loading={loading} sizes={large || wide ? "240px" : "130px"} className="object-cover object-top" />
             ) : (
               <span className="secret" />
             )}

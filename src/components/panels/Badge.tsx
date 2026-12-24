@@ -225,7 +225,17 @@ export function Badge({ open }: { open: boolean }) {
         <div ref={tilter} className="badge-tilt">
           <div className={`badge-turn ${turned ? "is-turned" : ""}`}>
             <div className="badge-face" aria-hidden={turned}>
-              <Image src="/furkan.webp" alt={t.about.photoAlt} width={400} height={400} draggable={false} className="badge-photo" />
+              {/* As it is: compressed a second time, skin and hair turn soft */}
+              <Image
+                src="/furkan.webp"
+                alt={t.about.photoAlt}
+                width={1024}
+                height={1024}
+                unoptimized
+                loading={open ? "eager" : "lazy"}
+                draggable={false}
+                className="badge-photo"
+              />
               <span aria-hidden className="badge-slot" />
               <span aria-hidden className="badge-seal">
                 FK

@@ -17,7 +17,8 @@
   --glass: rgb(246 248 244 / 0.5);
   --glass-lit: rgb(255 255 255 / 0.74);
   --glass-edge: rgb(255 255 255 / 0.75);
-  --lawn: #3a9650;
+  --lawn: #4e9853;
+  --lawn-photo: url("/lawn/day.avif");
   --mown: #ecf8b8;
   --tool-ink: #2a3238;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -35,7 +36,8 @@ html.dark {
   --glass: rgb(20 27 32 / 0.62);
   --glass-lit: rgb(44 55 63 / 0.62);
   --glass-edge: rgb(255 255 255 / 0.17);
-  --lawn: #0f3535;
+  --lawn: #225853;
+  --lawn-photo: url("/lawn/night.avif");
   --mown: #a4f0c6;
   --tool-ink: #e4e9e6;
   color-scheme: dark;
@@ -148,7 +150,32 @@ body {
 .lawn-label.is-pinned {
   left: 0;
   top: 0;
-  animation: fade 500ms ease;
+  /* With its toy: POP in scene.ts */
+  animation: label-pop 350ms var(--ease-out) calc(500ms + var(--n, 0) * 90ms) backwards;
+}
+/* Not scaled: the scene places it with a transform, and that would be scaled along */
+@keyframes label-pop {
+  from {
+    clip-path: circle(0);
+  }
+  to {
+    clip-path: circle(75%);
+  }
+}
+.lawn-label:nth-child(2) {
+  --n: 1;
+}
+.lawn-label:nth-child(3) {
+  --n: 2;
+}
+.lawn-label:nth-child(4) {
+  --n: 3;
+}
+.lawn-label:nth-child(5) {
+  --n: 4;
+}
+.lawn-label:nth-child(6) {
+  --n: 5;
 }
 
 @media (min-width: 48rem) {
@@ -163,6 +190,45 @@ body {
   .lawn-label:hover {
     background: var(--cart);
   }
+}
+
+/* The name arrives and leaves from left to right, with a soft edge */
+@property --edge {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 130%;
+}
+/* Room for the tail of ç, which hangs below its line and would be masked away; what follows stays where it was */
+.name-box {
+  margin-bottom: -0.3em;
+}
+.name-box > h1 {
+  padding-bottom: 0.3em;
+}
+.name-in {
+  mask-image: linear-gradient(90deg, #000 calc(var(--edge) - 30%), transparent var(--edge));
+  animation: sweep 700ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.name-in.is-second {
+  animation-delay: 150ms;
+}
+/* A little behind CUT in scene.ts, so the letters in the grass are there before the flat ones go */
+.name-out {
+  mask-image: linear-gradient(90deg, transparent calc(var(--edge) - 30%), #000 var(--edge));
+  animation: sweep 550ms linear 350ms both;
+}
+@keyframes sweep {
+  from {
+    --edge: 0%;
+  }
+  to {
+    --edge: 130%;
+  }
+}
+
+/* The toy under the pointer, and the page that is open */
+.lawn-label:is(.is-hot, [aria-current="page"]) {
+  background: var(--cart);
 }
 
 /* ---------- The world: the lawn, and a page on each side of it ---------- */
@@ -198,9 +264,19 @@ body {
   inset: var(--rim);
   overflow: clip;
   border-radius: 1.75rem;
-  background: var(--lawn);
+  /* A photo of the 3D lawn at its first moment. It fits any screen, because the camera sees the same height everywhere. */
+  background: var(--lawn) var(--lawn-photo) 50% / cover;
   color: #fff;
   user-select: none;
+}
+
+@media (max-width: 47.99rem) {
+  :root {
+    --lawn-photo: url("/lawn/day-phone.avif");
+  }
+  html.dark {
+    --lawn-photo: url("/lawn/night-phone.avif");
+  }
 }
 
 .room {
@@ -420,6 +496,10 @@ body {
     contain-intrinsic-block-size: auto 60rem;
     scroll-margin-top: 1.5rem;
   }
+  .room :is(.work-part, .about-path, .about-featured, .about-films) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 18rem;
+  }
 }
 
 .room-body {
@@ -442,8 +522,6 @@ body {
   letter-spacing: -0.035em;
   line-height: 1.06;
   text-wrap: balance;
-  /* The greeting keeps its own line. */
-  white-space: pre-line;
 }
 /* Tilted photos and the swinging badge must not widen a phone's page. */
 @media (max-width: 47.99rem), (max-height: 33.99rem) {
@@ -615,91 +693,122 @@ body {
   box-shadow: 0 0 0 1px var(--line);
 }
 
-/* Featured projects on a washing line */
-.line {
-  position: relative;
-}
-.line-rope {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 3.5rem;
-  overflow: visible;
-  fill: none;
-  stroke: var(--dim);
-  stroke-width: 2.5;
-}
-.line-photos {
+/* Featured projects: rows on a phone, panels that open side by side where there is room */
+.picks {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem 1rem;
-  padding-top: 1.4rem;
+  gap: 0.6rem;
 }
-.polaroid {
-  position: relative;
-  display: block;
-  border-radius: 0.3rem;
-  background: #fbfcf9;
-  padding: 0.7rem 0.7rem 0;
-  color: #101418;
-  box-shadow: 0 12px 28px -10px rgb(16 20 24 / 0.45);
-  rotate: var(--lean, -1.5deg);
-  transform-origin: 50% 0;
-}
-.line-photos li:nth-child(even) {
-  --lean: 2deg;
-}
-.polaroid-picture {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 5;
+.pick {
   overflow: hidden;
+  border-radius: 1.4rem;
+  background: var(--fill);
+  color: var(--on);
 }
-.polaroid b {
-  display: block;
-  padding-block: 0.65rem 0.75rem;
-  text-align: center;
-  font-weight: 650;
-}
-.peg {
-  position: absolute;
-  left: 50%;
-  top: -1rem;
-  z-index: 1;
-  width: 0.7rem;
-  height: 2.2rem;
-  translate: -50% 0;
-  border-radius: 0.2rem;
-  background: linear-gradient(90deg, #c98f56, #e6b981 50%, #b87d45);
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .polaroid:hover {
-    animation: sway 1.4s ease-in-out;
-  }
-}
-@keyframes sway {
-  20% {
-    transform: rotate(5deg);
-  }
-  45% {
-    transform: rotate(-3.5deg);
-  }
-  70% {
-    transform: rotate(1.8deg);
-  }
-}
-
-.all-projects {
+.pick a {
   position: relative;
-  display: flex;
-  width: fit-content;
+  display: block;
+  height: 100%;
+  /* Inside, or the panel would cut it off */
+  outline-offset: -5px;
+  outline-color: var(--on);
+}
+.pick-spine {
+  display: none;
+}
+.pick-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
   align-items: center;
-  gap: 0.85rem;
-  margin: 2.5rem auto 0;
-  border-radius: 999px;
-  padding: 0.4rem 1.5rem 0.4rem 0.4rem;
-  font-size: 1.125rem;
-  font-weight: 700;
+  gap: 0.75rem;
+  padding: 0.9rem 0.75rem 0.9rem 1.15rem;
+}
+.pick-devices {
+  grid-column: 2;
+  grid-row: 1;
+  height: 6rem;
+}
+.pick-text {
+  display: grid;
+  gap: 0.2rem;
+  line-height: 1.3;
+}
+.pick-text b {
+  font-size: 1.3rem;
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.pick-go {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .picks {
+    --narrow: 4.5rem;
+    --wide: calc(54rem - 3 * var(--narrow) - 3 * 0.6rem);
+    display: flex;
+    height: 27rem;
+    max-width: 54rem;
+  }
+  /* They share the room left over, so it is full at every moment, however fast the pointer goes from one to the next */
+  .pick {
+    min-width: 0;
+    flex: 1 0 var(--narrow);
+    transition: flex-grow 450ms var(--ease-out);
+  }
+  .pick.is-shown {
+    flex-grow: 1000;
+  }
+  /* The name stays where it is, open or closed. Only the panel's width changes. */
+  .pick-spine {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: block;
+    width: var(--narrow);
+    padding-inline: 1.5rem;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: 1.35rem;
+    font-stretch: 112%;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: var(--narrow);
+    white-space: nowrap;
+  }
+  /* As wide as it gets from the start, so nothing in it moves while the panel opens over it */
+  .pick-body {
+    position: absolute;
+    inset: 0 auto 0 var(--narrow);
+    width: calc(var(--wide) - var(--narrow));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 1rem 1.5rem 1.5rem 0.5rem;
+  }
+  .pick-devices {
+    grid-column: 1 / -1;
+    height: 100%;
+  }
+  .pick-text {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* The spine says it */
+  .pick-text b {
+    display: none;
+  }
+  .pick-go {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--on);
+    color: var(--fill);
+  }
 }
 
 /* Films */
@@ -714,11 +823,18 @@ body {
   border-radius: 1rem;
   background: #22292f;
   box-shadow: 0 14px 30px -12px rgb(16 20 24 / 0.55);
+  cursor: grab;
+  user-select: none;
+}
+.lightbox:active {
+  cursor: grabbing;
 }
 .lightbox-roll {
   position: absolute;
   inset: 0;
-  transition: transform 600ms var(--ease-in-out);
+  /* On the last one, which is the first film again */
+  transform: translateY(-300%);
+  will-change: transform;
 }
 .poster {
   position: relative;
@@ -732,7 +848,7 @@ body {
   position: relative;
   align-self: center;
   width: 288px;
-  height: 512px;
+  height: 544px;
   /* Up past the back button, to the top edge of the page */
   margin-top: -5.75rem;
   /* Swings over the text, not under it */
@@ -763,21 +879,36 @@ body {
   left: 0;
   top: 96px;
   width: 288px;
-  height: 416px;
+  height: 448px;
   transform-origin: 50% 0;
   perspective: 900px;
 }
 .badge-clip {
   position: absolute;
   left: 50%;
-  top: -10px;
+  top: -8px;
   z-index: 1;
-  width: 15px;
-  height: 36px;
+  width: 13px;
+  height: 31px;
   translate: -50% 0;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #7d878e, #eef2f4 42%, #8b959c);
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+  border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(90deg, #6d777e, #f6f9fa 38%, #c3cbd0 60%, #77828a);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.45);
+}
+/* The metal band that holds the end of the strap */
+.badge-clip::before {
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  width: 34px;
+  height: 17px;
+  translate: -50% 0;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 50%, #5d676e 0 1.6px, #f3f6f7 1.9px 2.8px, transparent 3.2px),
+    linear-gradient(#f4f7f8, #b4bdc3 45%, #8b959c 55%, #cfd6da);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.4);
+  content: "";
 }
 .badge-tilt {
   height: 100%;
@@ -800,12 +931,26 @@ body {
   flex-direction: column;
   overflow: hidden;
   border-radius: 26px;
-  background: #1a1c20;
+  /* The photo's own backdrop, so it goes on above and below the picture */
+  background: linear-gradient(#3b3a3b, #474546 30%, #16181c 74%);
   color: #fff;
   backface-visibility: hidden;
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 1px 0 rgb(8 10 14 / 0.55),
     0 24px 50px -16px rgb(8 10 14 / 0.65);
+}
+/* Light on the cut edge of the plastic, over everything printed on it */
+.badge-face::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 1.5px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1.5px 1px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  content: "";
 }
 .badge-back {
   transform: rotateY(180deg);
@@ -818,14 +963,15 @@ body {
 }
 .badge-photo {
   position: absolute;
-  top: 0;
+  /* Clear of the slot, with the chin above the name */
+  top: 26px;
   left: 50%;
-  width: 340px;
+  width: 304px;
   max-width: none;
-  height: 340px;
+  height: 304px;
   translate: -50% 0;
   /* Runs out into the card, so the picture has no edge */
-  mask-image: linear-gradient(#000 58%, transparent 97%);
+  mask-image: linear-gradient(transparent, #000 3.5%, #000 74%, transparent 99%);
 }
 .badge-slot {
   position: absolute;
@@ -836,8 +982,10 @@ body {
   height: 11px;
   translate: -50% 0;
   border-radius: 999px;
-  background: rgb(10 12 15 / 0.75);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25);
+  background: #0c0e11;
+  box-shadow:
+    inset 0 1.5px 2px rgb(0 0 0 / 0.9),
+    0 1px 0 rgb(255 255 255 / 0.3);
 }
 .badge-text {
   position: relative;
@@ -884,14 +1032,15 @@ body {
   z-index: 2;
   background: linear-gradient(
     115deg,
-    transparent 38%,
-    rgb(125 240 208 / 0.35) 44%,
-    rgb(255 255 255 / 0.6) 50%,
-    rgb(217 139 255 / 0.35) 56%,
-    transparent 62%
+    transparent 42%,
+    rgb(125 240 208 / 0.3) 46%,
+    rgb(255 255 255 / 0.5) 50%,
+    rgb(217 139 255 / 0.3) 54%,
+    transparent 58%
   );
   background-size: 300% 100%;
-  background-position: calc(18% + var(--shine, 0) * 110%) 0;
+  /* At rest it is off the card, so the face keeps its own colours */
+  background-position: calc(2% + var(--shine, 0) * 130%) 0;
   mix-blend-mode: soft-light;
   pointer-events: none;
 }
@@ -927,28 +1076,20 @@ body {
     align-self: flex-start;
   }
   .about-intro {
-    width: 34rem;
+    width: 40rem;
   }
   .about-contact {
     width: 27rem;
     max-height: 34rem;
   }
   .about-path {
-    width: 31rem;
+    width: 33rem;
   }
   .about-featured {
-    width: 68rem;
+    width: 54rem;
   }
   .about-films {
     width: 19rem;
-  }
-  .line-photos {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.75rem;
-  }
-  /* The rope sags, so the middle ones hang lower */
-  .line-photos li:is(:nth-child(2), :nth-child(3)) {
-    margin-top: 1.1rem;
   }
 }
 @media (min-width: 48rem) and (min-height: 55.5rem) {
@@ -1202,6 +1343,8 @@ body {
     flex-direction: column;
     /* In line with the back button, which is not zoomed */
     padding-inline: calc(clamp(1.25rem, 4vw, 4rem) / var(--zoom, 1)) 1rem;
+    /* Also covers the dots of Ö, Ü and İ, which stand out above their line */
+    box-shadow: 0 -1rem 0 var(--ground);
   }
   /* Text fades out before it reaches the trunk */
   .xp-side + .xp-job {
@@ -1209,7 +1352,7 @@ body {
   }
   .xp-side::after {
     position: absolute;
-    inset: 0 auto 0 100%;
+    inset: -1rem auto 0 100%;
     width: 4rem;
     background: linear-gradient(90deg, var(--ground), transparent);
     content: "";
@@ -1989,14 +2132,87 @@ button.tool[aria-pressed="true"] .tool-top {
   }
 }
 
-.work-top {
-  display: grid;
-  align-items: center;
-  gap: 2rem 3.5rem;
-  margin-top: 1.5rem;
+/* ---------- One project ---------- */
+.work-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
 }
-.work-shot {
-  aspect-ratio: 16 / 10;
+/* The devices stand on the colour the project has in the crate */
+.work-stage {
+  height: clamp(15rem, 62vw, 24rem);
+  margin-top: 2rem;
+  padding: clamp(0.5rem, 1.2vw, 1rem);
+  border-radius: 28px;
+  background: var(--tone);
+}
+.work-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+  margin-block: 1.75rem 3rem;
+}
+/* Green goes on, blue can be visited, grey is done */
+.work-status {
+  --dot: var(--dashboard);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dot) 20%, transparent);
+  font-size: 0.9375rem;
+}
+.work-status::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dot);
+  content: "";
+}
+.work-status.is-live {
+  --dot: var(--host-text);
+}
+.work-status.is-delivered {
+  --dot: var(--dim);
+}
+.work-part {
+  display: grid;
+  gap: 1.25rem 3rem;
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.work-part h3 {
+  font-stretch: 112%;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.work-points {
+  gap: 1.1rem 3rem;
+}
+.xp-list b {
+  display: block;
+}
+.work-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem 2rem;
+}
+.work-stack li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 650;
+}
+.work-stack .tool-mark {
+  width: 2.1rem;
 }
 .work-next {
   display: flex;
@@ -2004,7 +2220,7 @@ button.tool[aria-pressed="true"] .tool-top {
   align-items: end;
   justify-content: space-between;
   gap: 1.5rem 3rem;
-  margin-top: 5rem;
+  margin-top: 2rem;
 }
 .work-next .xp-role {
   display: block;
@@ -2026,14 +2242,18 @@ button.tool[aria-pressed="true"] .tool-top {
   }
 }
 @media (min-width: 64rem) {
-  .work-top {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  .work-stage {
+    /* Head and devices are in view together when the page opens */
+    height: clamp(20rem, calc(100dvh - 17rem), 40rem);
   }
-  .work-shot {
-    /* The whole laptop is in view when the page opens */
-    height: min(38rem, calc(100dvh - 15rem));
-    width: 100%;
-    aspect-ratio: auto;
+  .work-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .work-part {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+  .work-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2056,10 +2276,10 @@ button.tool[aria-pressed="true"] .tool-top {
   left: calc(50cqw - 38 * var(--u));
 }
 /* In line with the text under it */
-:is(.work, .work-shot) .laptop {
+.work .laptop {
   left: 0;
 }
-:is(.work, .work-shot) .phone {
+.work .phone {
   left: calc(69 * var(--u));
 }
 .laptop-screen {
@@ -2177,6 +2397,11 @@ button.tool[aria-pressed="true"] .tool-top {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lawn-label.is-pinned,
+  .name-in,
+  .name-out {
+    animation: none;
+  }
   .badge-turn {
     transition: none;
   }
@@ -2186,8 +2411,9 @@ button.tool[aria-pressed="true"] .tool-top {
   .room.is-open .sleeve {
     animation: none;
   }
-  .lightbox-roll,
   .trunk-job,
+  .pick,
+  .pick *,
   .drawer *,
   .arch-block,
   .mailbox-flag,

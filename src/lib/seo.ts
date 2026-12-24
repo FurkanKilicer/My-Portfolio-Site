@@ -147,8 +147,8 @@ export function getJsonLd(locale: Locale) {
         alumniOf: { "@type": "CollegeOrUniversity", name: PERSON.university },
         knowsLanguage: ["tr", "en"],
         sameAs: [PERSON.linkedin, PERSON.github],
-        // Interface, architecture and performance; the AI tools say little about a person
-        knowsAbout: t.expertise.groups.slice(0, 3).flatMap((group) => group.items),
+        // Interface, architecture, backend and performance; the AI tools say little about a person
+        knowsAbout: t.expertise.groups.slice(0, 4).flatMap((group) => group.items),
       },
       {
         "@type": "ProfilePage",

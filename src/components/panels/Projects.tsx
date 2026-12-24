@@ -11,48 +11,44 @@ import type { Messages } from "@/i18n/messages";
 
 type Item = Messages["products"]["items"][number];
 
-/** The toys in the lawn's crate, a colour for every year. */
+/** The toys in the lawn's crate, a colour for every group. */
 const COLOURS = ["#3f51ff", "var(--dashboard)", "var(--cart)", "var(--catalog)", "#ff8fc0"];
 
-/** "" for work that goes on ("2024 — Present"), otherwise the year it ended. */
-const endOf = ({ period }: Item) => {
-  const years = period.match(/\d{4}/g)!;
-  return years.length === 1 && period.includes("—") ? "" : years.at(-1)!;
-};
-/** Projects with both pictures lead their year; confidential ones come last. */
+/** Projects with both pictures lead their group; confidential ones come last. */
 const rank = (item: Item) => ("overlay" in item ? 2 : "mobile" in item ? 0 : 1);
 
-/** Newest first, what still goes on before everything else. */
-const byYear = (items: Item[]) =>
-  [...new Set(items.map(endOf))]
-    .sort((a, b) => Number(b || Infinity) - Number(a || Infinity))
-    .map((year, i) => ({
-      year,
-      colour: COLOURS[i % COLOURS.length],
-      items: items.filter((item) => endOf(item) === year).sort((a, b) => rank(a) - rank(b)),
-    }));
+type GroupKey = keyof Messages["products"]["groups"];
 
-type Year = ReturnType<typeof byYear>[number];
+/** In the order of `products.groups` in the locales. */
+const groupsOf = ({ groups, items }: Messages["products"]) =>
+  (Object.keys(groups) as GroupKey[]).map((key, i) => ({
+    key,
+    title: groups[key],
+    colour: COLOURS[i % COLOURS.length],
+    items: items.filter((item) => item.group === key).sort((a, b) => rank(a) - rank(b)),
+  }));
 
-/** The lawn's crate with a sleeve for every project; the projects pass beside it, year by year. */
+type Group = ReturnType<typeof groupsOf>[number];
+
+/** The lawn's crate with a sleeve for every project; the projects pass beside it, group by group. */
 export function Projects({ open, pictures }: { open: boolean; pictures: boolean }) {
   const { t } = useI18n();
   const p = t.products;
-  const years = byYear(p.items);
+  const groups = groupsOf(p);
   const { ref, current, goTo } = useReading(open, ".xp-job", 0, true);
   // The project under the pointer, in the crate or beside it, stands out in both places.
   const [hot, setHot] = useState("");
   const point = (slug: string) => ({ onPointerEnter: () => setHot(slug), onPointerLeave: () => setHot("") });
 
   return (
-    <div ref={ref} className="room-row xp" style={{ "--parts": years.length } as React.CSSProperties}>
+    <div ref={ref} className="room-row xp" style={{ "--parts": groups.length } as React.CSSProperties}>
       <div className="xp-side">
         <h2 className="xp-title">{p.title}</h2>
-        <Crate years={years} current={Math.max(0, current)} hot={hot} point={point} onPick={(i) => goTo(i, ".work")} />
+        <Crate groups={groups} current={Math.max(0, current)} hot={hot} point={point} onPick={(i) => goTo(i, ".work")} />
       </div>
-      {years.map(({ year, colour, items }) => (
-        <section key={year} className="xp-job year" style={{ "--tone": colour } as React.CSSProperties}>
-          <h3 className="xp-head xp-role">{year || p.ongoingLabel}</h3>
+      {groups.map(({ key, title, colour, items }) => (
+        <section key={key} className="xp-job year" style={{ "--tone": colour } as React.CSSProperties}>
+          <h3 className="xp-head xp-role">{title}</h3>
           <ul className="works">
             {items.map((item, i) => (
               <li key={item.slug} className={`work ${hot === item.slug ? "is-hot" : ""}`}>
@@ -61,7 +57,6 @@ export function Projects({ open, pictures }: { open: boolean; pictures: boolean 
                   <span className="work-text">
                     <b>{item.name}</b>
                     <span>{item.tagline}</span>
-                    <span className="text-dim">{item.period}</span>
                   </span>
                 </a>
               </li>
@@ -78,26 +73,26 @@ export function Projects({ open, pictures }: { open: boolean; pictures: boolean 
 const STEP = 17;
 
 function Crate({
-  years,
+  groups,
   current,
   hot,
   point,
   onPick,
 }: {
-  years: Year[];
+  groups: Group[];
   current: number;
   hot: string;
   point: (slug: string) => { onPointerEnter: () => void; onPointerLeave: () => void };
   onPick: (i: number) => void;
 }) {
-  const sleeves = years.flatMap(({ items, colour }, year) => items.map((item) => ({ item, colour, year })));
+  const sleeves = groups.flatMap(({ items, colour }, group) => items.map((item) => ({ item, colour, group })));
   const rows = Math.ceil(sleeves.length / 2);
   const rim = 18 + rows * STEP;
   return (
     <svg aria-hidden viewBox={`0 0 320 ${rim + 98}`} className="crate">
       <rect x="12" y={rim - 6} width="296" height="96" className="crate-inside" />
       {/* Two stacks, from the back of the crate to its front. */}
-      {sleeves.map(({ item, colour, year }, i) => {
+      {sleeves.map(({ item, colour, group }, i) => {
         const row = i % rows;
         const back = (rows - 1 - row) * 0.9;
         const x = i < rows ? 18 + back : 163;
@@ -107,7 +102,7 @@ function Crate({
             {...point(item.slug)}
             onClick={() => onPick(i)}
             style={{ "--tone": colour, "--row": row } as React.CSSProperties}
-            className={`sleeve ${current === year ? "is-current" : ""} ${hot === item.slug ? "is-hot" : ""}`}
+            className={`sleeve ${current === group ? "is-current" : ""} ${hot === item.slug ? "is-hot" : ""}`}
           >
             {/* Put back by hand: none stands quite straight. */}
             <g transform={`translate(${x} ${14 + row * STEP}) rotate(${(((i * 7) % 5) - 2) * 0.22})`}>
@@ -143,58 +138,77 @@ const lookOf = (name: string) => TOOLS[name] ?? Object.values(TOOLS).find((tool)
 export function Project({ item }: { item: Item }) {
   const { t } = useI18n();
   const p = t.products;
-  const years = byYear(p.items);
-  const all = years.flatMap((year) => year.items);
+  const groups = groupsOf(p);
+  const all = groups.flatMap((group) => group.items);
   const next = all[(all.indexOf(item) + 1) % all.length];
+  const status = item.group === "active" ? "active" : "url" in item ? "live" : "delivered";
   return (
-    <div className="room-body" style={{ "--tone": years.find((year) => year.items.includes(item))!.colour } as React.CSSProperties}>
-      <header>
-        <h2 className="xp-role">{item.name}</h2>
-        <p className="mt-4 text-dim">
-          {item.role}, {item.company}, {item.period}
-        </p>
-      </header>
-      <div className="work-top">
-        <div className="work-shot">
-          <Devices item={item} large />
-        </div>
+    <div className="room-body" style={{ "--tone": groups.find((group) => group.items.includes(item))!.colour } as React.CSSProperties}>
+      <header className="work-head">
         <div>
-          <p className="xp-lead">{item.tagline}</p>
-          <p className="mt-4 text-pretty leading-7">{item.overview}</p>
-          {"url" in item && item.url ? (
-            <a href={item.url} target="_blank" rel="noopener noreferrer" className="button mt-6 gap-1 rounded-full bg-host text-white">
-              {p.visitSiteCta}
-              <IconArrowUpRight className="h-4 w-4" />
-            </a>
-          ) : null}
+          <h2 className="xp-role">{item.name}</h2>
+          <p className="xp-lead mt-4">{item.tagline}</p>
         </div>
+        {"url" in item && item.url ? (
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="button gap-1 rounded-full bg-host text-white">
+            {p.visitSiteCta}
+            <IconArrowUpRight className="h-4 w-4" />
+          </a>
+        ) : null}
+      </header>
+      <div className="work-stage">
+        <Devices item={item} large />
       </div>
-      <ul className="kit-tools">
-        {item.stack.map((name) => {
-          const { mark, colour } = lookOf(name) ?? { mark: "parts", colour: "#3f51ff" };
-          return (
-            <li key={name} className="tool">
-              <Mark mark={mark} colour={colour} drawn />
-              <span>{name}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-14 grid max-w-5xl gap-10 md:grid-cols-2">
+      <dl className="work-facts">
         {[
-          { title: p.workedOnLabel, items: item.workedOn },
-          { title: p.contributionsLabel, items: item.contributions },
-        ].map((list) => (
-          <div key={list.title}>
-            <h3 className="xp-label">{list.title}</h3>
-            <ul className="xp-list">
-              {list.items.map((entry) => (
-                <li key={entry}>{entry}</li>
-              ))}
-            </ul>
+          [p.roleLabel, item.role],
+          [
+            p.statusLabel,
+            <span key="status" className={`work-status is-${status}`}>
+              {p.status[status]}
+            </span>,
+          ],
+          [p.typeLabel, item.company],
+        ].map(([label, value], i) => (
+          <div key={i}>
+            <dt className="text-sm text-dim">{label}</dt>
+            <dd className="font-semibold">{value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
+      <Part title={p.overviewLabel}>
+        <p className="xp-lead max-w-3xl">{item.overview}</p>
+      </Part>
+      <Part title={p.problemLabel}>
+        <p className="max-w-3xl text-pretty leading-7">{item.problem}</p>
+      </Part>
+      {[
+        { title: p.workedOnLabel, items: item.workedOn },
+        { title: p.contributionsLabel, items: item.contributions },
+        ...("architecture" in item && item.architecture ? [{ title: p.architectureLabel, items: item.architecture }] : []),
+        ...("challenges" in item && item.challenges ? [{ title: p.challengesLabel, items: item.challenges }] : []),
+      ].map((part) => (
+        <Part key={part.title} title={part.title}>
+          <ul className="xp-list work-points">
+            {part.items.map((entry) => (
+              <Point key={entry} text={entry} />
+            ))}
+          </ul>
+        </Part>
+      ))}
+      <Part title={p.stackLabel}>
+        <ul className="work-stack">
+          {item.stack.map((name) => {
+            const { mark, colour } = lookOf(name) ?? { mark: "parts", colour: "#3f51ff" };
+            return (
+              <li key={name}>
+                <Mark mark={mark} colour={colour} drawn />
+                {name}
+              </li>
+            );
+          })}
+        </ul>
+      </Part>
       <nav aria-label={p.title} className="work-next">
         <a href={`#${next.slug}`}>
           <span className="text-dim">{p.nextLabel}</span>
@@ -207,5 +221,32 @@ export function Project({ item }: { item: Item }) {
         </a>
       </nav>
     </div>
+  );
+}
+
+function Part({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="work-part">
+      <h3>{title}</h3>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+/** "Name: what it does" and "What went wrong; what I did" get their first half in bold. */
+export function Point({ text }: { text: string }) {
+  const { locale } = useI18n();
+  const [, head, rest] = text.match(/^(.+?)[:;] (.+)$/) ?? [];
+  return (
+    <li>
+      {head ? (
+        <>
+          <b>{head}</b>
+          <span className="text-dim">{rest[0].toLocaleUpperCase(locale) + rest.slice(1)}</span>
+        </>
+      ) : (
+        text
+      )}
+    </li>
   );
 }

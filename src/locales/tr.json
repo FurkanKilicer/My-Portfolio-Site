@@ -41,45 +41,141 @@
     },
     "steps": [
       {
-        "title": "Tek blok",
-        "body": "Yüksek trafikli bir B2B e-ticaret yönetim paneli tek bir frontend’e dönüşmüştü. Katalog, sepet, ödeme ve hesap yönetimi birlikte yayınlanıyordu; bir yerdeki değişiklik her şeyi yeniden build ettiriyordu.",
-        "points": [
-          "Her değişiklikte uzun build ve test süreleri",
-          "Ekipler arasında merge conflict’ler",
-          "Tek sürümün her alanı etkileyebilmesi"
-        ],
-        "parts": []
-      },
-      {
-        "title": "Micro-frontend",
-        "body": "Single-SPA ile Webpack 5 Module Federation’ı karşılaştırıp Module Federation’ı seçtik. Kimlik doğrulama, oturum, navigasyon ve routing Next.js host’a geçti. Üç React remote kendi deploy sürecine kavuştu ve @module-federation/nextjs-mf ile bağlandı.",
+        "title": "Nasıl seçiyorum",
+        "body": "Mimariye projenin ihtiyacıyla başlıyorum. Güncel sürümlerle çalışıyor, işe yaramayacak paketi eklemiyor, güvenliği en baştan hesaba katıyorum.",
         "points": [],
         "parts": [
           {
-            "name": "Host / Shell",
-            "desc": "Next.js. Kimlik doğrulama, oturum, global navigasyon, routing ve ortak provider’ları üstlenir, remote’ları yükler."
+            "name": "Güncel sistemler",
+            "desc": "Yeni işe güncel sürümle başlarım. Hyundai’nin yeni sürümü, Ahenka, Diamond PPF ve bu site Next.js 16 ile çalışıyor."
           },
           {
-            "name": "Katalog",
-            "desc": "Ürün kataloğunun React remote’u. Kendi build ve deploy süreci var."
+            "name": "Az paket",
+            "desc": "Birkaç satırla çözülen iş için paket eklemem. Diamond PPF, yönetim paneliyle birlikte 10 paketle, bu site 4 paketle çalışıyor."
           },
           {
-            "name": "Sepet ve Ödeme",
-            "desc": "Sepet ve ödeme akışlarının React remote’u. Kendi build ve deploy süreci var."
+            "name": "Baştan güvenlik",
+            "desc": "Tarayıcıdan gelen veriye güvenmem. Kontrol sunucuda ve veritabanında yapılır."
           },
           {
-            "name": "Kullanıcı Paneli",
-            "desc": "Hesap yönetiminin React remote’u. Kendi build ve deploy süreci var."
-          },
-          {
-            "name": "React + React DOM",
-            "desc": "Ortak katman. Host ve remote’lar ayrı kopyalar yüklemek yerine aynı React ve React DOM’u kullanır."
+            "name": "Ölçüme göre karar",
+            "desc": "Değişikliğin işe yaradığını sayıdan anlarım: build süresi, Core Web Vitals, paket boyutu."
           }
         ]
       },
       {
-        "title": "Next.js App Router",
-        "body": "Bu site App Router ile kurulu. Sayfa build sırasında HTML olarak hazırlanıyor, etkileşimi tarayıcıda client component’ler devralıyor, en ağır parça olan 3B çimen en son geliyor.",
+        "title": "Sorun: tek blok",
+        "body": "Yüksek trafikli bir B2B e-ticaret yönetim panelinde katalog, sepet, ödeme ve hesap yönetimi tek bir frontend’di. Küçük bir değişiklik bile her şeyi yeniden build ettiriyordu.",
+        "points": [
+          "Her değişiklikte 15–20 dakika build ve test",
+          "Aynı kodda çalışan ekipler arasında çakışmalar",
+          "Bir hatanın bütün paneli etkileyebilmesi"
+        ],
+        "parts": []
+      },
+      {
+        "title": "Çözüm: micro-frontend",
+        "body": "Paneli bir ana uygulamaya ve ayrı yayınlanan üç modüle böldük. Bütün modüller React olduğu için Single-SPA’nın çoklu framework desteğine ihtiyacımız yoktu; Webpack 5 Module Federation’ı seçtik.",
+        "points": [],
+        "parts": [
+          {
+            "name": "Host",
+            "desc": "Next.js ana uygulaması. Giriş, oturum, gezinme ve yönlendirme burada; modülleri o yükler."
+          },
+          {
+            "name": "Katalog",
+            "desc": "Ürün listeleme, filtreleme ve ürün detayı. Tek başına yayınlanır."
+          },
+          {
+            "name": "Sepet ve Ödeme",
+            "desc": "Sepet, ödeme adımları ve sipariş özeti. Tek başına yayınlanır."
+          },
+          {
+            "name": "Kullanıcı Paneli",
+            "desc": "Profil, sipariş geçmişi ve adresler. Tek başına yayınlanır."
+          },
+          {
+            "name": "Ortak React",
+            "desc": "Ana uygulama ve modüller aynı React’i paylaşır, tarayıcı onu bir kez indirir."
+          }
+        ]
+      },
+      {
+        "title": "Full-stack Next.js",
+        "body": "Diamond PPF’te ayrı bir backend kurmadım. Site, yönetim paneli ve sunucu kodu tek Next.js projesinde. Böylece tek kişinin geliştirip bakabileceği kadar sade kaldı.",
+        "points": [],
+        "parts": [
+          {
+            "name": "Site",
+            "desc": "Sayfalar sunucuda hazırlanır, ziyaretçiye hazır HTML gider."
+          },
+          {
+            "name": "Yönetim paneli",
+            "desc": "Atölye içeriğini buradan günceller. Aynı projede, girişle korunur."
+          },
+          {
+            "name": "Etiketli önbellek",
+            "desc": "Sayfalar önbellekten açılır. Panelde bir şey değişince yalnızca ilgili bölüm yenilenir."
+          },
+          {
+            "name": "Supabase",
+            "desc": "PostgreSQL veritabanı ve yönetici girişi. Ayrı sunucu yönetmek gerekmez."
+          },
+          {
+            "name": "Cloudflare R2",
+            "desc": "Videolar burada durur ve doğrudan buraya yüklenir, uygulama sunucusunu yormaz."
+          }
+        ]
+      },
+      {
+        "title": "Katman katman güvenlik",
+        "body": "Tek bir kontrole güvenmem. Diamond PPF’te gönderilen bir teklif formu kaydedilmeden önce sunucuda üç kontrolden geçiyor. Veritabanı da tarayıcıdan gelen doğrudan erişime kapalı.",
+        "points": [],
+        "parts": [
+          {
+            "name": "Kaynak kontrolü",
+            "desc": "İstek gerçekten bu siteden mi geliyor? Gelmiyorsa reddedilir."
+          },
+          {
+            "name": "İstek sınırı",
+            "desc": "Aynı yerden kısa sürede çok istek gelirse durdurulur. Yönetici girişi de böyle korunur."
+          },
+          {
+            "name": "Veri doğrulama",
+            "desc": "Her alan Zod ile sunucuda kontrol edilir: türü, uzunluğu, izin verilen değerler."
+          },
+          {
+            "name": "Satır güvenliği",
+            "desc": "Satır düzeyinde güvenlik açık. Ziyaretçi teklifleri ne okuyabilir ne yazabilir, bunu yalnızca sunucu yapar; içerikte de yalnızca yayındakini görür."
+          }
+        ]
+      },
+      {
+        "title": "Canlı veri",
+        "body": "Hyundai, Laviya ve Ahenka gün boyu açık kalan iş ekranları. Bu yüzden verinin sayfa yenilenmeden güncel kalması gerekiyor. Her veri türünü ona uygun yerde tutuyorum.",
+        "points": [],
+        "parts": [
+          {
+            "name": "SignalR",
+            "desc": "Sunucu, değişikliği açık ekranlara kendisi gönderir."
+          },
+          {
+            "name": "TanStack Query",
+            "desc": "Sunucudan gelen veri. Ahenka’da önbelleğe alır ve eskidiğinde yeniler."
+          },
+          {
+            "name": "Redux",
+            "desc": "Birçok ekranın paylaştığı durum. Laviya’da tek yerde tutulur."
+          },
+          {
+            "name": "Ekran",
+            "desc": "Yalnızca kendisini ilgilendiren durumu tutar. Alan daraldıkça yeniden çizilen parça da azalır."
+          }
+        ]
+      },
+      {
+        "title": "Bu site",
+        "body": "Kendi sitemde de aynı kuralları uyguladım. Sayfa build sırasında HTML olarak hazırlanıyor, en ağır parça olan 3B çimen en son geliyor. React ve Next.js dışındaki tek paket Three.js.",
         "points": [],
         "parts": [
           {
@@ -99,63 +195,6 @@
             "desc": "3B çimen. Tarayıcı boşa çıkınca ayrı bir dosya olarak indirilir."
           }
         ]
-      },
-      {
-        "title": "SSG, SSR ve hydration",
-        "body": "HTML’in nerede üretileceği sayfaya göre değişir. İçerik herkese aynıysa build’de, kullanıcıya göre değişiyorsa istek anında üretilir.",
-        "points": [],
-        "parts": [
-          {
-            "name": "SSG",
-            "desc": "HTML build sırasında bir kez hazırlanır. Bu sitenin bütün sayfaları böyle."
-          },
-          {
-            "name": "SSR",
-            "desc": "HTML her istekte sunucuda üretilir. Oturuma veya anlık veriye bağlı sayfalar için."
-          },
-          {
-            "name": "Hydration",
-            "desc": "Hazır HTML tarayıcıda etkileşim kazanır. Sunucunun ve tarayıcının ilk çıktısı aynı olmalıdır."
-          }
-        ]
-      },
-      {
-        "title": "Durum yönetimi",
-        "body": "Veri, onu kullanan en küçük alanda durur. Alan daraldıkça bir değişiklikte yeniden render olan parça da azalır.",
-        "points": [],
-        "parts": [
-          {
-            "name": "Redux Toolkit",
-            "desc": "Birçok sayfanın birlikte kullandığı veri."
-          },
-          {
-            "name": "Context API",
-            "desc": "Tema ve dil gibi seyrek değişen, geniş alana yayılan değerler."
-          },
-          {
-            "name": "State",
-            "desc": "Yalnızca tek bir bileşeni ilgilendiren durum."
-          }
-        ]
-      },
-      {
-        "title": "Bileşen mimarisi",
-        "body": "Figma’daki tasarımı bileşenlere ayırıyorum. Tekrar kullanılabilecek olanlar tasarım sistemine gidiyor, ekranlar bu parçalardan kuruluyor.",
-        "points": [],
-        "parts": [
-          {
-            "name": "Ophelia",
-            "desc": "Ortak tasarım sistemi. Yeniden kullanılabilir bileşenlerle katkı verdim."
-          },
-          {
-            "name": "Bileşen",
-            "desc": "Tek bir işi olan, başka ekranlarda da kullanılabilen parça."
-          },
-          {
-            "name": "Ekran",
-            "desc": "Bileşenleri bir araya getirir ve veriye bağlar."
-          }
-        ]
       }
     ]
   },
@@ -163,606 +202,758 @@
     "title": "Tüm projeler",
     "items": [
       {
+        "slug": "hyundai",
+        "name": "Hyundai (Intraport)",
+        "stack": [
+          "Next.js",
+          "React",
+          "Tailwind",
+          "SignalR",
+          "Ant Design",
+          "Redux"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Hyundai çalışanları için kurum içi portal",
+        "image": "/products/web/hyundai-2026.webp",
+        "mobile": "/products/mobile/hyundai-2026.webp",
+        "role": "Kıdemli Frontend Developer",
+        "overview": "Hyundai’nin Türkiye’deki çalışanları için hazırlanmış kurum içi portal. İnsan kaynakları, idari işler ve şirket içi iletişimi tek platformda toplayan, dışarıya kapalı bir sistem.",
+        "workedOn": [
+          "Yıllık izin planlama ve izin talepleri",
+          "Giriş-çıkış ve zaman takibi",
+          "Şirket aracı arama, rezervasyon ve filo takvimi",
+          "Talep, onay ve görev listeleri",
+          "Duyuru, anket ve etkinlik akışı",
+          "Demirbaş takibi, yemek menüsü ve bilgi bankası"
+        ],
+        "contributions": [
+          "Yeni sürümün frontend’ini baştan sona tek başıma geliştiriyorum",
+          "Eski sürümün arayüzünü React, Ant Design ve Redux ile geliştirdim",
+          "İzin, araç rezervasyonu, onay ve duyuru ekranlarını aynı portalda topladım"
+        ],
+        "problem": "İzin, araç, talep ve duyuru gibi işler ayrı yerlerde yürüdüğünde çalışan nereye başvuracağını bilemiyor, yönetici de bekleyen onayları kaçırabiliyor.",
+        "architecture": [
+          "Next.js App Router: yeni sürümün sayfa yapısı ve yönlendirmesi",
+          "Tailwind: bütün ekranlarda ortak görünüm",
+          "SignalR: değişiklikler sayfa yenilenmeden ekrana gelir"
+        ],
+        "group": "active"
+      },
+      {
+        "slug": "laviya",
+        "name": "Laviya",
+        "stack": [
+          "Next.js",
+          "Redux",
+          "Tailwind",
+          "i18next",
+          "SignalR"
+        ],
+        "company": "Kartega, şirket projesi",
+        "image": "/products/web/laviya.webp",
+        "mobile": "/products/mobile/laviya.webp",
+        "url": "https://laviya.app/",
+        "tagline": "Yazılım ekipleri ve yapay zeka ajanları için proje yönetimi",
+        "overview": "Yazılım ekipleri için bir proje yönetimi platformu. Benzerlerinden farkı, ekipteki geliştiricilerle yapay zeka ajanlarının işini aynı yerde yönetmesi. Kartega’nın kendi ürünü.",
+        "contributions": [
+          "Platformun arayüzünü Next.js ve Tailwind ile geliştiriyorum",
+          "Uygulama durumunu Redux ile yönetiyorum",
+          "Arayüz metinlerini i18next ile çok dilli hâle getiriyorum"
+        ],
+        "workedOn": [
+          "Gantt şemasıyla proje planlama",
+          "Görev, efor ve toplantı takibi",
+          "Yapay zeka ajanlarına görev atama ve izleme",
+          "Bütçe, hakediş ve verimlilik raporları",
+          "Beş dilde kullanım"
+        ],
+        "role": "Kıdemli Frontend Developer",
+        "problem": "Ekipler planlamayı, görevleri, toplantıları ve raporları ayrı araçlarda tutuyor. İşe yapay zeka ajanları da katılınca kimin ne yaptığını ve ne kadar emek harcandığını görmek zorlaşıyor.",
+        "architecture": [
+          "Next.js: sayfalar sunucuda hazırlanır, tarayıcıda etkileşim kazanır",
+          "Redux: ekranların ortak durumu tek yerde tutulur",
+          "SignalR: değişiklikler sayfa yenilenmeden ekrana gelir",
+          "i18next: metinler beş dilde sunulur"
+        ],
+        "group": "active"
+      },
+      {
+        "slug": "ahenka",
+        "name": "Ahenka",
+        "stack": [
+          "Next.js",
+          "TanStack Query",
+          "Tailwind",
+          "SignalR"
+        ],
+        "company": "Kartega, şirket projesi",
+        "image": "/products/web/ahenka.webp",
+        "mobile": "/products/mobile/ahenka.webp",
+        "url": "https://ahenka.net/",
+        "tagline": "Şirketler için çalışan portalı ve İK platformu",
+        "overview": "Şirketler için bir çalışan portalı ve insan kaynakları platformu. Personel, izin, onay ve şirket içi iletişim süreçlerini dijitale taşıyor. Kartega’nın kendi ürünü.",
+        "contributions": [
+          "Platformun arayüzünü Next.js App Router ve Tailwind ile geliştiriyorum",
+          "Sunucudan gelen veriyi TanStack Query ile yönetiyorum"
+        ],
+        "workedOn": [
+          "İzin, fazla mesai ve vardiya",
+          "Talep ve onay akışları",
+          "Personel dosyaları ve zimmet takibi",
+          "Duyuru, etkinlik, anket ve toplantılar",
+          "Yeni şirketler için kurulum sihirbazı",
+          "Türkçe ve İngilizce kullanım"
+        ],
+        "role": "Kıdemli Frontend Developer",
+        "problem": "İzin, mesai ve onay işleri e-posta, kağıt ve Excel arasında dağılıyor. Talepler bekliyor, çalışan da yönetici de işin hangi aşamada olduğunu göremiyor.",
+        "architecture": [
+          "Next.js App Router: sayfalar sunucuda hazırlanır, tarayıcıya daha az kod gider",
+          "TanStack Query: sunucudan gelen veriyi önbelleğe alır ve güncel tutar",
+          "SignalR: bildirimler ve değişiklikler anında ekrana gelir"
+        ],
+        "group": "active"
+      },
+      {
         "slug": "azerlotereya",
         "name": "Azerlotereya",
-        "description": "Next.js tabanlı ürün arayüzü; TypeScript, Redux, Ophelia ve Tailwind ile geliştirildi.",
         "stack": [
           "Next.js",
           "TypeScript",
           "Redux",
-          "Ophelia",
           "Tailwind"
         ],
-        "company": "KARTEGA",
+        "company": "Kartega, müşteri projesi",
         "image": "/products/web/azerlotereya.webp",
         "mobile": "/products/mobile/azerlotereya.webp",
-        "period": "2024 — Günümüz",
-        "tagline": "Piyango ve kampanya operasyonu için ürün arayüzü",
+        "tagline": "Azerbaycan’ın piyango ve kazı kazan sitesi",
         "role": "Kıdemli Frontend Developer",
-        "overview": "Next.js ve TypeScript ile üretimdeki piyango ürün yüzeyini büyüttüm. Operasyon ekiplerinin günlük işini hızlandıran, bakımı sürdürülebilir bir arayüz kurduk.",
+        "overview": "Azerbaycan’ın piyango platformu. Çekilişli piyangoları, dijital kazı kazan oyunlarını ve kampanyaları tek sitede sunuyor.",
         "workedOn": [
-          "Ürün arayüzü mimarisi ve sayfa akışları",
-          "Redux ile karmaşık durum yönetimi",
-          "Ophelia ve Tailwind ile tutarlı UI katmanı"
+          "Oyun listeleri ve kampanya alanları",
+          "Çekiliş sonuçları ve satış noktaları",
+          "Üyelik ve giriş akışları",
+          "Piyango ve kampanya operasyonu ekranları"
         ],
         "contributions": [
-          "Teslimat hızını bozmadan TypeScript disiplinini güçlendirdim",
-          "Operasyon ekranlarında okunabilirliği artırdım",
-          "Bakım maliyetini düşüren ortak bileşen düzeni kurdum"
-        ]
-      },
-      {
-        "slug": "footboss",
-        "name": "Footboss",
-        "description": "Next.js ve Tailwind ile kurgulanmış ürün yüzeyi; Redux ve Ophelia katmanı.",
-        "stack": [
-          "Next.js",
-          "Tailwind",
-          "Redux",
-          "Ophelia"
+          "Arayüzü Next.js ve TypeScript ile geliştirdim",
+          "Ekranların ortak durumunu Redux’ta topladım",
+          "Tailwind ve şirket içi tasarım sistemiyle sayfalar arasında paylaşılan bir bileşen düzeni kurdum",
+          "Operasyon ekranlarını daha kolay okunur hâle getirdim"
         ],
-        "company": "KARTEGA",
-        "image": "/products/footboss.jpg",
-        "period": "2022 — 2024",
-        "tagline": "Futbol içeriği ve ürün yüzeyi",
-        "role": "Software Developer",
-        "overview": "Next.js ve Tailwind ile kurgulanan ürün yüzeyinde içerik ve işlem akışlarını teslim ettim. Redux ve Ophelia katmanıyla tutarlı bir arayüz oluşturduk.",
-        "workedOn": [
-          "Ürün sayfaları ve navigasyon",
-          "Durum yönetimi ve API bağları",
-          "Duyarlı layout ve bileşen seti"
-        ],
-        "contributions": [
-          "İçerik yoğun ekranlarda performansı korudum",
-          "Ortak UI kalıplarını tekrar kullanılabilir hale getirdim",
-          "Teslimattan sonra bakım güncellemelerini yürüttüm"
-        ]
+        "problem": "Oyuncular oyunu, sonucu ve kampanyayı tek yerde bulmak istiyor. Kampanyalar ve çekilişler sık değiştiği için ekibin de bunları hızlı yönetebilmesi gerekiyor.",
+        "group": "active"
       },
       {
         "slug": "bek-marketplace",
         "name": "BEK Marketplace",
-        "description": "Pazar yeri arayüzü. Next.js, Ant Design, Styled-components ve Redux.",
         "stack": [
           "Next.js",
           "Ant Design",
           "Styled-components",
           "Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2024 — Günümüz",
-        "tagline": "Toplu sipariş ve katalog pazar yeri",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Ortak alım ve toplu sipariş pazaryeri",
         "image": "/products/bek-marketplace.png",
         "mobile": "/products/mobile/bek-marketplace.webp",
         "url": "https://www.coofa.com.tr/",
-        "role": "Software Developer",
-        "overview": "Pazar yeri arayüzü. Next.js, Ant Design, Styled-components ve Redux.",
+        "role": "Kıdemli Frontend Developer",
+        "overview": "Coofa adıyla yayında olan bir pazaryeri. Klasik alışveriş sitelerinden farkı, ortak alım, talep toplama ve takas üzerine kurulu olması.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Ürün kataloğu ve toplu sipariş",
+          "Ortak alım, talep toplama ve takas",
+          "Üyelik ve giriş",
+          "Tanıtım ve destek sayfaları"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Pazaryeri arayüzünü Next.js ile geliştirdim",
+          "Ekranları Ant Design ve Styled-components bileşenleriyle kurdum",
+          "Uygulama durumunu Redux ile yönettim",
+          "REST API bağlantılarını ve hata durumlarını ele aldım"
+        ],
+        "problem": "Küçük alıcılar tek başına sipariş verdiğinde toplu alım fiyatlarından yararlanamıyor. Satıcılar da dağınık talebi tek tek toplamak zorunda kalıyor.",
+        "group": "active"
+      },
+      {
+        "slug": "kartega-site",
+        "name": "Kartega Site",
+        "stack": [
+          "Next.js",
+          "Redux",
+          "Ant Design",
+          "SCSS"
+        ],
+        "company": "Kartega, şirket projesi",
+        "tagline": "Kartega’nın kurumsal web sitesi",
+        "image": "/products/web/kartega-site.webp",
+        "mobile": "/products/mobile/kartega-site.webp",
+        "url": "https://www.kartega.com/",
+        "role": "Kıdemli Frontend Developer",
+        "overview": "Yazılım ve danışmanlık şirketi Kartega’nın kurumsal web sitesi. Şirketi, çözümlerini, müşterilerini ve kariyer fırsatlarını tanıtıyor.",
+        "workedOn": [
+          "Kurumsal sayfalar, çözümler ve müşteriler",
+          "Kariyer ve iletişim sayfaları",
+          "Dil seçimi"
+        ],
+        "contributions": [
+          "Siteyi Next.js ile geliştirdim",
+          "Sayfaları Ant Design ve SCSS ile kurdum",
+          "Yayındaki sitenin bakımını sürdürüyorum"
+        ],
+        "problem": "Yeni bir müşteri veya aday, şirketin ne yaptığını ve kiminle çalıştığını kısa sürede anlamak istiyor.",
+        "group": "active"
       },
       {
         "slug": "dg-marketplace",
         "name": "DG Marketplace",
-        "description": "Pazar yeri ürünü. Next.js, Ant Design, Styled-components ve Redux.",
         "stack": [
           "Next.js",
           "Ant Design",
           "Styled-components",
           "Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2024 — Günümüz",
-        "tagline": "Distribütörler için pazar yeri yüzeyi",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Distribütörler için pazaryeri",
         "overlay": "Bilgi gizliliği",
-        "role": "Software Developer",
-        "overview": "Pazar yeri ürünü. Next.js, Ant Design, Styled-components ve Redux.",
+        "role": "Kıdemli Frontend Developer",
+        "overview": "Distribütörlere özel, şirketler arası bir pazaryeri. Müşteri gizliliği nedeniyle ayrıntıları paylaşılmıyor.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Distribütörlere yönelik pazaryeri ekranları"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Arayüzü Next.js ile geliştirdim",
+          "Ekranları Ant Design ve Styled-components bileşenleriyle kurdum",
+          "Uygulama durumunu Redux ile yönettim"
+        ],
+        "problem": "Distribütörlerin ürünlere ve siparişlere tek bir yerden ulaşması gerekiyor.",
+        "group": "active"
       },
       {
-        "slug": "hyundai",
-        "name": "Hyundai (Intraport)",
-        "description": "Kurumsal iç portal arayüzü. React, Ant Design ve Redux.",
+        "slug": "diamond-ppf",
+        "name": "Diamond PPF Turkey",
         "stack": [
-          "React",
-          "Ant Design",
-          "Redux"
+          "Next.js",
+          "TypeScript",
+          "Tailwind",
+          "Supabase",
+          "PostgreSQL",
+          "Upstash Redis",
+          "Cloudflare R2",
+          "Zod",
+          "Vercel"
         ],
-        "company": "KARTEGA",
-        "period": "2023 — 2024",
-        "tagline": "Kurumsal iç portal arayüzü",
-        "image": "/products/web/hyundai.webp",
-        "mobile": "/products/mobile/hyundai.webp",
-        "url": "https://hyundai.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Kurumsal iç portal arayüzü. React, Ant Design ve Redux.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
+        "image": "/products/web/diamond-ppf.webp",
+        "mobile": "/products/mobile/diamond-ppf.webp",
+        "url": "https://diamondppfturkey.com/",
+        "role": "Full-Stack Developer",
+        "company": "Bağımsız proje",
+        "tagline": "Araç kaplama atölyesinin sitesi ve yönetim paneli",
+        "overview": "İstanbul Beşiktaş’taki bir araç kaplama atölyesinin web sitesi ve yönetim paneli. Atölye boya koruma filmi (PPF), cam filmi, seramik kaplama ve renk değişimi hizmetleri veriyor.",
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Arayüzü, veritabanını, yönetim panelini ve yayına alma sürecini baştan sona tek başıma yaptım",
+          "Atölyenin bütün içeriği kendisinin yönettiği bir panel geliştirdim",
+          "Teklif formunu kötüye kullanıma karşı korudum: istek sınırı, kaynak kontrolü ve veri doğrulama",
+          "Arama motorları için yapılandırılmış veri, site haritası ve sayfa başlıklarını hazırladım",
+          "150’den fazla otomatik test yazdım"
+        ],
+        "workedOn": [
+          "Hizmet sayfaları ve PPF rehberi",
+          "Örnek araçlar galerisi ve videolar",
+          "Teklif formu ve WhatsApp’tan iletişim",
+          "Google yorumları ve sık sorulan sorular",
+          "Girişle korunan yönetim paneli"
+        ],
+        "architecture": [
+          "Next.js App Router ve Server Components: sayfalar sunucuda hazırlanır, tarayıcıya daha az kod gider",
+          "Etiketli önbellek: sayfalar önbellekten hızlı açılır, panelde yapılan değişiklik yalnızca ilgili bölümü yeniler",
+          "Supabase ve PostgreSQL: satır düzeyinde güvenlikle ziyaretçi yalnızca okur, yalnızca yönetici değiştirir",
+          "Cloudflare R2: videolar süreli imzalı adresle doğrudan depoya yüklenir, sunucuyu yormaz",
+          "Upstash Redis: teklif formu ve yönetici girişi için istek sınırı",
+          "Özellik bazlı klasör yapısı: her bölümün kodu kendi yerinde durur"
+        ],
+        "problem": "Araç sahibi pahalı bir kaplama yaptırmadan önce işçiliği görmek ve güvenmek istiyor. Atölyenin de yaptığı işleri sergileyen ve kendi başına güncelleyebildiği bir siteye ihtiyacı vardı.",
+        "challenges": [
+          "Videolar depolama servisinin aktarım kotasını zorluyordu; Cloudflare R2’ye taşıdım ve önbellek süresini uzattım",
+          "Görsel işleme kotası dolunca galerideki fotoğraflar açılmıyordu; görselleri yüklenirken WebP’ye çevirip doğrudan sunmaya başladım",
+          "Ana sayfanın hızlı açılması gerekiyordu; ilk görseli öne aldım ve başlık animasyonunu JavaScript beklemeden CSS ile başlattım",
+          "Değiştirilen video silinirken başka sayfada kullanılanın korunması gerekiyordu; silmeden önce bütün kayıtları kontrol ettiriyorum"
+        ],
+        "group": "product"
       },
       {
         "slug": "gain",
         "name": "GAIN",
-        "description": "TypeScript ve SCSS ile AngularJS tabanlı ürün arayüzü.",
         "stack": [
           "TypeScript",
           "SCSS",
           "AngularJS"
         ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Raporlama ve ürün operasyon yüzeyi",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Dijital yayın platformunun raporlama ve operasyon ekranları",
         "image": "/products/gain.jpg",
         "mobile": "/products/mobile/gain.webp",
         "url": "https://www.gain.tv/",
-        "role": "Software Developer",
-        "overview": "TypeScript ve SCSS ile AngularJS tabanlı ürün arayüzü.",
+        "role": "Frontend Developer",
+        "overview": "Dizi, film, program ve belgesellerin yer aldığı, abonelikle çalışan bir dijital yayın platformu. Bu proje, platformun ekip içinde kullanılan raporlama ve operasyon tarafı.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Raporlama ekranları",
+          "Ürün operasyonu ekranları"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Arayüzü AngularJS ve TypeScript ile geliştirdim",
+          "Ekran stillerini SCSS ile yazdım"
+        ],
+        "problem": "İçerik ve kullanıcı sayısı büyüdükçe ekibin platformda olup biteni rapor ve operasyon ekranlarından izlemesi gerekiyor.",
+        "group": "product"
       },
       {
-        "slug": "kartega-site",
-        "name": "Kartega Site",
-        "description": "Şirket web sitesi. Next.js, Redux, Ant Design ve SCSS.",
+        "slug": "footboss",
+        "name": "Footboss",
         "stack": [
           "Next.js",
-          "Redux",
-          "Ant Design",
-          "SCSS"
+          "Tailwind",
+          "Redux"
         ],
-        "company": "KARTEGA",
-        "period": "2024 — Günümüz",
-        "tagline": "Şirket web sitesi ve vitrin",
-        "image": "/products/web/kartega-site.webp",
-        "mobile": "/products/mobile/kartega-site.webp",
-        "url": "https://www.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Şirket web sitesi. Next.js, Redux, Ant Design ve SCSS.",
+        "company": "Kartega, müşteri projesi",
+        "image": "/products/footboss.jpg",
+        "tagline": "Futbol menajerlik oyunu",
+        "role": "Frontend Developer",
+        "overview": "Telefonlar için bir futbol menajerlik oyunu ve onun tanıtım sitesi. Takım kurma, bütçe yönetimi ve görevler üzerine kurulu.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Oyunu anlatan ürün sayfaları",
+          "App Store ve Google Play yönlendirmeleri",
+          "Dil seçimi",
+          "Mobil ve masaüstü yerleşimi"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Ürün sayfalarını ve gezinmeyi Next.js ile geliştirdim",
+          "Durum yönetimini ve API bağlantılarını Redux ile kurdum",
+          "Tekrar eden arayüz parçalarını ortak bileşenlere dönüştürdüm",
+          "Yayından sonraki bakım güncellemelerini yaptım"
+        ],
+        "problem": "Mobil oyunu hiç duymamış birine ne olduğunu birkaç saniyede anlatmak ve onu uygulama mağazasına yönlendirmek gerekiyor.",
+        "group": "product"
       },
       {
         "slug": "destekbilisim",
         "name": "Destekbilişim",
-        "description": "React ve Redux ile geliştirilmiş müşteri yüzü; JavaScript ve SCSS.",
         "stack": [
           "React",
           "Redux",
           "JavaScript",
           "SCSS"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Müşteri destek ve işlem yüzeyi",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Cihaz geri alım işlemlerinin yönetim paneli",
         "image": "/products/destekbilisim.png",
         "mobile": "/products/mobile/destekbilisim.webp",
         "url": "https://destekbuyback.com/",
-        "role": "Software Developer",
-        "overview": "React ve Redux ile geliştirilmiş müşteri yüzü; JavaScript ve SCSS.",
+        "role": "Frontend Developer",
+        "overview": "Kullanılmış telefon, tablet, bilgisayar ve akıllı saatleri geri alan Destech’in yönetim paneli. Şirketin geri alım işlemleri bu panelden yürüyor.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Cihaz tipinden başlayan geri alım kaydı",
+          "Geri alım, pazaryeri ve online işlem listeleri",
+          "Geri alıma uygun modeller",
+          "Eğitimler ve sık sorulan sorular"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Panelin frontend mimarisini sıfırdan kurdum",
+          "Arayüzü React ve SCSS ile geliştirdim, durumunu Redux ile yönettim",
+          "Yayından sonraki bakımını üstlendim"
+        ],
+        "problem": "Kullanılmış cihaz alımında çok sayıda model ve işlem var. Bunları elle takip etmek yavaş ve hataya açık.",
+        "group": "product"
       },
       {
         "slug": "onlinebuyback",
         "name": "Onlinebuyback",
-        "description": "Buyback ürün arayüzü. React, Redux, JavaScript ve SCSS.",
         "stack": [
           "React",
           "Redux",
           "JavaScript",
           "SCSS"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Buyback ürün arayüzü",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Kullanılmış cihazını internetten satma akışı",
         "image": "/products/web/onlinebuyback.webp",
         "mobile": "/products/mobile/onlinebuyback.webp",
-        "url": "https://onlinebuyback.kartega.com/",
-        "role": "Software Developer",
-        "overview": "Buyback ürün arayüzü. React, Redux, JavaScript ve SCSS.",
+        "role": "Frontend Developer",
+        "overview": "Destech’in son kullanıcılara açık cihaz geri alım sitesi. Kullanılmış telefon, tablet, bilgisayar ve saatlerin internetten satılması için geliştirildi.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Cihaz seçiminden başlayan satış akışı",
+          "Sepet ve sipariş takibi",
+          "Sık sorulan sorular"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Arayüzü React ve JavaScript ile geliştirdim",
+          "Uygulama durumunu Redux ile yönettim",
+          "Stilleri SCSS ile yazdım"
+        ],
+        "problem": "Eski cihazını satmak isteyen kişi mağazaya gitmeden ne yapacağını bilmek ve işlemin nerede olduğunu görmek istiyor.",
+        "group": "product"
       },
       {
         "slug": "arena",
         "name": "Arena",
-        "description": "Next.js ürünü; Redux, Ant Design ve SCSS.",
         "stack": [
           "Next.js",
           "Redux",
           "Ant Design",
           "SCSS"
         ],
-        "company": "KARTEGA",
-        "period": "2022 — 2024",
-        "tagline": "Operasyon ve içerik paneli",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Teknoloji distribütörü için içerik ve operasyon paneli",
         "image": "/products/arena.png",
         "mobile": "/products/mobile/arena.webp",
-        "role": "Software Developer",
-        "overview": "Next.js ürünü; Redux, Ant Design ve SCSS.",
+        "role": "Frontend Developer",
+        "overview": "Teknoloji markalarını bayilerle buluşturan distribütör Arena’nın içerik ve operasyon paneli.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "İçerik yönetimi",
+          "Operasyon ekranları"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "ersey-kurumsal",
-        "name": "Ersey Kurumsal",
-        "description": "Kurumsal web arayüzü. Next.js, Ant Design ve Redux.",
-        "stack": [
-          "Next.js",
-          "Ant Design",
-          "Redux"
+          "Arayüzü Next.js ile geliştirdim",
+          "Ekranları Ant Design ve SCSS ile kurdum",
+          "Uygulama durumunu Redux ile yönettim"
         ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Kurumsal web arayüzü",
-        "image": "/products/web/ersey-kurumsal.webp",
-        "mobile": "/products/mobile/ersey-kurumsal.webp",
-        "url": "https://erseymakina.com/",
-        "role": "Software Developer",
-        "overview": "Kurumsal web arayüzü. Next.js, Ant Design ve Redux.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "deniz-akvaryum",
-        "name": "Deniz Akvaryum",
-        "description": "React, Redux ve Ant Design ile ürün arayüzü.",
-        "stack": [
-          "React",
-          "Redux",
-          "Ant Design"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Ürün vitrini ve katalog",
-        "image": "/products/deniz-akvaryum.png",
-        "url": "https://denizakvaryum.io/",
-        "role": "Software Developer",
-        "overview": "React, Redux ve Ant Design ile ürün arayüzü.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "kemer-country",
-        "name": "Kemer Country",
-        "description": "Next.js kurumsal yüzeyi; Ant Design ve SCSS.",
-        "stack": [
-          "Next.js",
-          "Ant Design",
-          "SCSS"
-        ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Kurumsal site yüzeyi",
-        "image": "/products/web/kemer-country.webp",
-        "mobile": "/products/mobile/kemer-country.webp",
-        "url": "https://www.kemercountry.com/",
-        "role": "Software Developer",
-        "overview": "Next.js kurumsal yüzeyi; Ant Design ve SCSS.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "sansgroup",
-        "name": "SansGroup",
-        "description": "Next.js ve Ant Design ile kurumsal arayüz.",
-        "stack": [
-          "Next.js",
-          "Ant Design"
-        ],
-        "company": "KARTEGA",
-        "period": "2022 — 2023",
-        "tagline": "Kurumsal tanıtım arayüzü",
-        "image": "/products/web/sansgroup.webp",
-        "mobile": "/products/mobile/sansgroup.webp",
-        "url": "https://www.sansgroup.com/",
-        "role": "Software Developer",
-        "overview": "Next.js ve Ant Design ile kurumsal arayüz.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "lidio-lab",
-        "name": "Lidio Lab",
-        "description": "Ödeme dokümantasyonu ve entegrasyon portalı. ASP.Net, Bootstrap ve jQuery.",
-        "stack": [
-          "ASP.Net",
-          "Bootstrap",
-          "jQuery"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Dokümantasyon ve entegrasyon portalı",
-        "image": "/products/web/lidio-lab.webp",
-        "mobile": "/products/mobile/lidio-lab.webp",
-        "url": "https://lab.lidio.com/",
-        "role": "Software Developer",
-        "overview": "Ödeme dokümantasyonu ve entegrasyon portalı. ASP.Net, Bootstrap ve jQuery.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "lidio-site",
-        "name": "Lidio Site",
-        "description": "Lidio kurumsal ödeme sitesi. ASP.Net, Bootstrap ve jQuery.",
-        "stack": [
-          "ASP.Net",
-          "Bootstrap",
-          "jQuery"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2023",
-        "tagline": "Kurumsal ödeme sitesi",
-        "image": "/products/web/lidio-site.webp",
-        "mobile": "/products/mobile/lidio-site.webp",
-        "url": "https://www.lidio.com/",
-        "role": "Software Developer",
-        "overview": "Lidio kurumsal ödeme sitesi. ASP.Net, Bootstrap ve jQuery.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
-      },
-      {
-        "slug": "paynet-kurumsal",
-        "name": "Paynet Kurumsal",
-        "description": "Kurumsal ödeme yüzeyi. ASP.Net, jQuery ve SCSS.",
-        "stack": [
-          "ASP.Net",
-          "jQuery",
-          "SCSS"
-        ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Kurumsal ödeme yüzeyi",
-        "image": "/products/web/paynet.webp",
-        "mobile": "/products/mobile/paynet.webp",
-        "url": "https://www.paynet.com.tr/",
-        "role": "Software Developer",
-        "overview": "Kurumsal ödeme yüzeyi. ASP.Net, jQuery ve SCSS.",
-        "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
-        ],
-        "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+        "problem": "Çok sayıda marka, ürün ve etkinliği olan bir distribütörün içeriklerini tek bir panelden yönetmesi gerekiyor.",
+        "group": "product"
       },
       {
         "slug": "sistembul",
         "name": "Sistembul",
-        "description": "ASP.Net ve Bootstrap ile web ürünü.",
         "stack": [
           "ASP.Net",
           "Bootstrap"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Web ürün ve listeleme yüzeyi",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "İşletmeler için yazılım rehberi",
         "image": "/products/sistembul.png",
-        "url": "https://www.sistembul.com/",
-        "role": "Software Developer",
-        "overview": "ASP.Net ve Bootstrap ile web ürünü.",
+        "role": "Frontend Developer",
+        "overview": "İşletmeler için bir yazılım rehberi. CRM’den proje yönetimine farklı alanlardaki yazılımları kategoriler ve puanlarla bir araya getiriyor.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Yazılım arama ve popüler aramalar",
+          "Kategoriler ve puanlı ürün kartları",
+          "Ürün ekleme ve üye girişi",
+          "Makaleler ve haberler"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Sayfaları Bootstrap ile geliştirdim",
+          "Arayüzü ASP.NET projesiyle birleştirdim"
+        ],
+        "problem": "İşletmeler için çok sayıda yazılım var, ama bunları bir arada görüp karşılaştırmak zor.",
+        "group": "product"
       },
       {
         "slug": "kip-site",
         "name": "KIP Site",
-        "description": "ASP.Net, Bootstrap, HTML ve CSS ile kurumsal site.",
         "stack": [
           "ASP.Net",
           "Bootstrap",
           "HTML",
           "CSS"
         ],
-        "company": "KARTEGA",
-        "period": "2021 — 2022",
-        "tagline": "Kurumsal site",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Kurumsal iletişim portalı",
         "overlay": "Bilgi gizliliği",
-        "url": "https://bilife.kartega.com/",
-        "role": "Software Developer",
-        "overview": "ASP.Net, Bootstrap, HTML ve CSS ile kurumsal site.",
+        "role": "Frontend Developer",
+        "overview": "Kurumsal İletişim Portali: bir şirketin çalışanlarıyla iletişimi için hazırlanmış, dışarıya kapalı bir iç site. Müşteri gizliliği nedeniyle ayrıntıları paylaşılmıyor.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Kurum içi iletişim sayfaları"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Sayfaları HTML, CSS ve Bootstrap ile geliştirdim",
+          "Arayüzü ASP.NET projesiyle birleştirdim"
+        ],
+        "problem": "Şirket içi bilgiler farklı kanallara dağıldığında çalışanların bunları takip etmesi zorlaşıyor.",
+        "group": "product"
+      },
+      {
+        "slug": "lidio-lab",
+        "name": "Lidio Lab",
+        "stack": [
+          "ASP.Net",
+          "Bootstrap",
+          "jQuery"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Ödeme altyapısının geliştirici dokümantasyonu",
+        "image": "/products/web/lidio-lab.webp",
+        "mobile": "/products/mobile/lidio-lab.webp",
+        "url": "https://lab.lidio.com/",
+        "role": "Frontend Developer",
+        "overview": "Ödeme şirketi Lidio’nun yazılımcılara yönelik doküman sitesi. API, hazır e-ticaret platformları ve eklentiler için entegrasyon rehberlerini içeriyor.",
+        "workedOn": [
+          "API entegrasyon dokümanları ve API Explorer",
+          "Hazır e-ticaret platformları için kurulum",
+          "OpenCart ve WooCommerce eklentileri",
+          "İşyeri ödeme portalı rehberi"
+        ],
+        "contributions": [
+          "Doküman sayfalarını Bootstrap ve jQuery ile geliştirdim",
+          "Arayüzü ASP.NET projesiyle birleştirdim"
+        ],
+        "problem": "Ödeme sistemi bağlamak teknik bir iş. Doküman anlaşılmazsa yazılımcı takılıyor, işletme de ödeme almaya geç başlıyor.",
+        "group": "payment"
+      },
+      {
+        "slug": "lidio-site",
+        "name": "Lidio Site",
+        "stack": [
+          "ASP.Net",
+          "Bootstrap",
+          "jQuery"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Ödeme şirketinin kurumsal sitesi",
+        "image": "/products/web/lidio-site.webp",
+        "mobile": "/products/mobile/lidio-site.webp",
+        "url": "https://www.lidio.com/",
+        "role": "Frontend Developer",
+        "overview": "İşletmelere sanal POS ve online ödeme çözümleri sunan Lidio’nun kurumsal web sitesi.",
+        "workedOn": [
+          "Ödeme çözümleri sayfaları",
+          "Başvuru ve giriş yönlendirmeleri",
+          "Destek sayfaları ve dil seçimi"
+        ],
+        "contributions": [
+          "Sayfaları Bootstrap ve jQuery ile geliştirdim",
+          "Arayüzü ASP.NET projesiyle birleştirdim"
+        ],
+        "problem": "İnternetten ödeme almak isteyen işletme, seçenekleri ve başvuru yolunu teknik terimlere boğulmadan anlamak istiyor.",
+        "group": "payment"
+      },
+      {
+        "slug": "paynet-kurumsal",
+        "name": "Paynet Kurumsal",
+        "stack": [
+          "ASP.Net",
+          "jQuery",
+          "SCSS"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Ödeme kuruluşunun kurumsal sitesi",
+        "image": "/products/web/paynet.webp",
+        "mobile": "/products/mobile/paynet.webp",
+        "url": "https://www.paynet.com.tr/",
+        "role": "Frontend Developer",
+        "overview": "Şirketlere tahsilat ve ödeme çözümleri sunan ödeme kuruluşu Paynet’in kurumsal web sitesi.",
+        "workedOn": [
+          "Ürün ve çözüm sayfaları",
+          "Geliştirici sayfaları",
+          "Blog ve başarı hikâyeleri",
+          "Başvuru ve giriş yönlendirmeleri"
+        ],
+        "contributions": [
+          "Sayfaları jQuery ve SCSS ile geliştirdim",
+          "Arayüzü ASP.NET projesiyle birleştirdim",
+          "Ödeme deneyiminin arayüz katmanında görev aldım"
+        ],
+        "problem": "Ürün sayısı arttıkça işletmenin kendine uygun ödeme çözümünü bulması zorlaşıyor.",
+        "group": "payment"
+      },
+      {
+        "slug": "kemer-country",
+        "name": "Kemer Country",
+        "stack": [
+          "Next.js",
+          "Ant Design",
+          "SCSS"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Spor kulübü ve otelin web sitesi",
+        "image": "/products/web/kemer-country.webp",
+        "mobile": "/products/mobile/kemer-country.webp",
+        "url": "https://www.kemercountry.com/",
+        "role": "Frontend Developer",
+        "overview": "İstanbul’da Belgrad Ormanı’nın yanındaki spor ve yaşam kulübü Kemer Country Club’ın web sitesi. Kulübü, oteli, spor dallarını ve etkinlikleri tanıtıyor.",
+        "workedOn": [
+          "Kulüp, spor dalları ve otel sayfaları",
+          "Etkinlikler ve etkinlik takvimi",
+          "Duyurular ve galeri",
+          "Üyelik bilgileri ve iletişim formu"
+        ],
+        "contributions": [
+          "Siteyi Next.js ile geliştirdim",
+          "Sayfaları Ant Design ve SCSS ile kurdum",
+          "Görsel ağırlıklı sayfaları mobil ve masaüstüne uyarladım"
+        ],
+        "problem": "Kulüpte çok sayıda spor, tesis ve etkinlik var. Üyenin ve ilgilenen kişinin bunları tek yerde, güncel hâliyle bulması gerekiyor.",
+        "group": "corporate"
+      },
+      {
+        "slug": "sansgroup",
+        "name": "SansGroup",
+        "stack": [
+          "Next.js",
+          "Ant Design"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Piyango ve bahis grubunun kurumsal sitesi",
+        "image": "/products/web/sansgroup.webp",
+        "mobile": "/products/mobile/sansgroup.webp",
+        "url": "https://www.sansgroup.com/",
+        "role": "Frontend Developer",
+        "overview": "Türkiye ve Azerbaycan’da piyango ve bahis alanında çalışan Şans Group’un kurumsal web sitesi. Grubu, markalarını ve faaliyet alanlarını tanıtıyor.",
+        "workedOn": [
+          "Grup ve marka sayfaları",
+          "Piyango, bahis ve teknoloji alanları",
+          "Dil seçimi ve iletişim"
+        ],
+        "contributions": [
+          "Siteyi Next.js ile geliştirdim",
+          "Sayfaları Ant Design bileşenleriyle kurdum"
+        ],
+        "problem": "Birden fazla ülke ve markada çalışan bir grubun kendini iş ortaklarına tek ve anlaşılır bir yerden anlatması gerekiyor.",
+        "group": "corporate"
+      },
+      {
+        "slug": "deniz-akvaryum",
+        "name": "Deniz Akvaryum",
+        "stack": [
+          "React",
+          "Redux",
+          "Ant Design"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "DenizBank’ın girişim iş birliği programı",
+        "image": "/products/deniz-akvaryum.png",
+        "url": "https://denizakvaryum.io/",
+        "role": "Frontend Developer",
+        "overview": "DenizBank’ın girişimler için yürüttüğü iş birliği programının sitesi. Programı tanıtıyor ve başvuruları topluyor.",
+        "workedOn": [
+          "Program tanıtımı",
+          "Girişimler için genel başvuru"
+        ],
+        "contributions": [
+          "Arayüzü React ile geliştirdim",
+          "Ekranları Ant Design bileşenleriyle kurdum",
+          "Uygulama durumunu Redux ile yönettim"
+        ],
+        "problem": "Girişimlerin bankayla nasıl iş birliği yapabileceğini anlaması ve doğrudan başvurabilmesi gerekiyor.",
+        "group": "corporate"
+      },
+      {
+        "slug": "ersey-kurumsal",
+        "name": "Ersey Kurumsal",
+        "stack": [
+          "Next.js",
+          "Ant Design",
+          "Redux"
+        ],
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Makine üreticisinin kurumsal sitesi",
+        "image": "/products/web/ersey-kurumsal.webp",
+        "mobile": "/products/mobile/ersey-kurumsal.webp",
+        "url": "https://erseymakina.com/",
+        "role": "Frontend Developer",
+        "overview": "İçecek ve sıvı gıda üreticileri için şişirme, dolum, etiketleme ve paketleme hatları üreten Ersey Makina’nın kurumsal web sitesi.",
+        "workedOn": [
+          "Üretilecek içeceğe göre ürün seçimi",
+          "Makine ve ürün sayfaları",
+          "Medya merkezi ve sık sorulan sorular",
+          "Dil seçimi ve site içi arama"
+        ],
+        "contributions": [
+          "Siteyi Next.js ile geliştirdim",
+          "Sayfaları Ant Design bileşenleriyle kurdum",
+          "Sayfalar arası durumu Redux ile yönettim"
+        ],
+        "problem": "Makine alacak üretici çoğu zaman makinenin adını değil, ne üreteceğini biliyor. Sitenin onu doğru makineye götürmesi gerekiyor.",
+        "group": "corporate"
       },
       {
         "slug": "thy-opet",
         "name": "THY Opet",
-        "description": "HTML, JavaScript ve jQuery ile kampanya / ürün sayfası.",
         "stack": [
           "HTML",
           "JavaScript",
           "jQuery"
         ],
-        "company": "KARTEGA",
-        "period": "2020",
-        "tagline": "Kampanya / ürün sayfası",
+        "company": "Kartega, müşteri projesi",
+        "tagline": "Havacılık yakıtı şirketinin kurumsal sitesi",
         "image": "/products/web/thy-opet.webp",
         "mobile": "/products/mobile/thy-opet.webp",
         "url": "https://www.thyopet.com/ana-sayfa",
-        "role": "Software Developer",
-        "overview": "HTML, JavaScript ve jQuery ile kampanya / ürün sayfası.",
+        "role": "Frontend Developer",
+        "overview": "Türkiye’deki havalimanlarında uçaklara yakıt sağlayan THY Opet’in kurumsal web sitesi.",
         "workedOn": [
-          "Arayüz geliştirme ve sayfa akışları",
-          "API entegrasyonu ve hata yönetimi",
-          "Duyarlı ve bakımı mümkün UI"
+          "Kurumsal, operasyon ve lojistik sayfaları",
+          "Kalite, emniyet ve çevre içerikleri",
+          "Haberler ve insan kaynakları"
         ],
         "contributions": [
-          "Üretimde teslim edilen arayüz",
-          "Bakım ve iterasyon",
-          "Ekip içinde frontend disiplini"
-        ]
+          "Sayfaları HTML, JavaScript ve jQuery ile geliştirdim"
+        ],
+        "problem": "Havayolları ve iş ortakları, emniyet ve operasyon bilgilerine güvenilir tek bir kaynaktan ulaşmak istiyor.",
+        "group": "corporate"
       }
     ],
-    "ongoingLabel": "Devam edenler",
     "nextLabel": "Sıradaki proje",
     "visitSiteCta": "Siteye git",
-    "workedOnLabel": "Üzerinde çalıştıklarım",
-    "contributionsLabel": "Katkılar"
+    "workedOnLabel": "Öne çıkan özellikler",
+    "contributionsLabel": "Benim katkım",
+    "architectureLabel": "Mimari",
+    "roleLabel": "Rolüm",
+    "statusLabel": "Durum",
+    "overviewLabel": "Genel bakış",
+    "problemLabel": "Çözülen sorun",
+    "challengesLabel": "Teknik zorluklar",
+    "stackLabel": "Teknolojiler",
+    "status": {
+      "active": "Aktif geliştiriliyor",
+      "live": "Yayında",
+      "delivered": "Teslim edildi"
+    },
+    "typeLabel": "Proje türü",
+    "groups": {
+      "active": "Devam edenler",
+      "product": "Ürünler ve platformlar",
+      "payment": "Ödeme sistemleri",
+      "corporate": "Kurumsal siteler"
+    }
   },
   "experience": {
-    "title": "Beş yıldır üretim arayüzleri teslim ediyorum.",
-    "responsibilitiesLabel": "Sorumluluklar",
+    "title": "Altı yıldır gerçek kullanıcılar için arayüz geliştiriyorum.",
+    "responsibilitiesLabel": "Sorumluluk alanım",
     "projectsLabel": "Projeler",
-    "contributionsLabel": "Katkılarım",
+    "contributionsLabel": "Neler yaptım",
     "items": [
       {
         "role": "Kıdemli Frontend Developer",
         "company": "Kartega Yazılım ve Danışmanlık A.Ş.",
         "location": "İstanbul",
         "period": "Ocak 2025 — Günümüz",
-        "overview": "Yüksek trafikli bir B2B e-ticaret yönetim panelinin monolitikten Webpack 5 Module Federation micro-frontend mimarisine geçişinde kilit geliştiricilerden biriydim.",
+        "overview": "Kartega, şirketlere yazılım geliştiren ve kendi ürünlerini çıkaran bir teknoloji firması. Kurumsal ürünlerin frontend tarafını geliştiriyorum, mimari seçimlerden yayına kadar sürecin içindeyim.",
         "responsibilities": [
-          "Ürün kataloğu, sepet/ödeme ve hesap yönetimini kapsayan veri yoğun yönetim arayüzünde uzun build süreleri, merge conflict’ler ve ekipler arası etki alanı sorunlarını çözmeye yönelik çalışmak",
-          "Next.js host/shell (kimlik doğrulama, oturum, global navigasyon, routing, paylaşılan provider’lar) ile bağımsız deploy edilen üç React remote modülünü tasarlamak ve geliştirmek",
-          "Teknik değerlendirmede Single-SPA yerine Webpack 5 Module Federation seçimine katılmak; host ile remote’ları @module-federation/nextjs-mf ile entegre etmek"
+          "Mimari: projeye uygun yapıyı ve teknolojiyi seçmek",
+          "Performans: sayfaların hızlı açılması, gereksiz render’ların azalması",
+          "Ortak bileşenler: birden fazla ekibin kullandığı şirket içi tasarım sistemine katkı",
+          "Veri: API bağlantıları, önbellek ve hata durumları",
+          "Kalite: kod incelemesi, otomatik testler ve yayın süreci"
         ],
         "contributions": [
-          "Modül başına build ve test süresini yaklaşık 15–20 dakikadan 2–3 dakikaya indirdik; ekipler bağımsız deploy edebilir hale geldi",
-          "Redux / Redux Toolkit ve Context API, SSR hydration, gereksiz re-render azaltma; ECharts, i18next ve Next.js App Router",
-          "Ophelia tasarım sistemine yeniden kullanılabilir bileşenler; Git code review, çapraz ekipler ve Jenkins CI/CD; Paynet ödeme deneyiminin frontend/UI tarafı"
+          "Micro-frontend geçişi: B2B e-ticaret panelini ayrı yayınlanan modüllere bölen ana geliştiricilerden biriyim",
+          "Hyundai portalı: yeni sürümün frontend’inin tamamını ben geliştiriyorum",
+          "Laviya ve Ahenka: Kartega’nın kendi ürünlerinin arayüzlerini geliştiriyorum"
         ],
         "stack": [
           "React",
           "Next.js",
           "TypeScript",
-          "Module Federation",
+          "Tailwind",
           "Redux Toolkit",
-          "Ophelia"
+          "TanStack Query",
+          "SignalR",
+          "Module Federation"
         ],
         "products": [
+          "Laviya",
+          "Ahenka",
+          "Hyundai (Intraport)",
           "BEK Marketplace",
           "DG Marketplace",
-          "Paynet Kurumsal",
-          "Kartega Site"
+          "Paynet Kurumsal"
         ],
         "from": 2025,
         "to": 2027
@@ -772,16 +963,18 @@
         "company": "Kartega Yazılım ve Danışmanlık A.Ş.",
         "location": "İstanbul",
         "period": "Ocak 2021 — Ocak 2025",
-        "overview": "React, Next.js ve TypeScript ile Lidio, Azerlotereya ve BEK/DG Marketplace gibi gerçek kullanıcıların kullandığı kurumsal platformlarda duyarlı, SEO dostu arayüzler geliştirdim.",
+        "overview": "Kartega’daki ilk dört yılım. Ödeme, pazaryeri, piyango ve kurumsal site projelerinin arayüzlerini geliştirdim.",
         "responsibilities": [
-          "Yüksek trafikli platformlarda frontend performansını ve Core Web Vitals metriklerini iyileştirmek",
-          "Redux ile uygulama state yönetimi; Ant Design ve Tailwind CSS ile modüler, yeniden kullanılabilir UI bileşenleri",
-          "Figma tasarımlarını duyarlı bileşenlere çevirmek; Axios ile RESTful API entegrasyonu"
+          "Arayüz: Figma tasarımlarını her ekrana uyan sayfalara dönüştürmek",
+          "Bileşenler: projelerde tekrar kullanılan parçalar geliştirmek",
+          "Entegrasyon: REST API bağlantıları ve hata yönetimi",
+          "Arama motorları: hızlı ve doğru dizinlenen sayfalar"
         ],
         "contributions": [
-          "Yüksek trafikli platformlarda Core Web Vitals metriklerini %40 iyileştirdim",
-          "Lidio, Azerlotereya ve BEK/DG Marketplace arayüzlerini teslim ettim",
-          "Kullanıcıya yönelik özellikleri REST API entegrasyonuyla destekledim"
+          "Performans: yüksek trafikli platformlarda Core Web Vitals metriklerini %40 iyileştirdim",
+          "Ödeme projeleri: Lidio’nun kurumsal ve doküman siteleriyle Paynet’in kurumsal sitesinde çalıştım",
+          "Destekbilişim: cihaz geri alım panelinin frontend mimarisini sıfırdan kurdum",
+          "Hyundai portalı: ilk sürümün arayüzünü React ve Ant Design ile geliştirdim"
         ],
         "stack": [
           "React",
@@ -789,55 +982,32 @@
           "TypeScript",
           "Redux",
           "Ant Design",
-          "Axios"
+          "SCSS",
+          "Bootstrap",
+          "ASP.NET"
         ],
         "products": [
+          "Azerlotereya",
+          "GAIN",
+          "Destekbilişim",
           "Lidio Lab",
           "Lidio Site",
-          "Azerlotereya",
-          "BEK Marketplace",
-          "DG Marketplace"
+          "Kemer Country"
         ],
         "from": 2021,
         "to": 2025
-      },
-      {
-        "role": "Öğretim Asistanı",
-        "company": "Kodluyoruz",
-        "location": "İstanbul",
-        "period": "Mayıs 2021 — Kasım 2021",
-        "overview": "Web geliştirme bootcamp öğrencilerine HTML, CSS, JavaScript ve React kod incelemesi ve hata ayıklama desteği verdim.",
-        "responsibilities": [
-          "Öğrenci kodlarını incelemek ve debugging süreçlerini desteklemek",
-          "Frontend mimarisi, modern web standartları ve capstone projeleri için mentorluk yapmak"
-        ],
-        "contributions": [
-          "Code review ile öğrenme sürecini hızlandırdım",
-          "Capstone projelerinde en iyi pratikler konusunda yönlendirdim"
-        ],
-        "stack": [
-          "React",
-          "HTML",
-          "CSS",
-          "JavaScript"
-        ],
-        "products": [],
-        "from": 2021.3333333333333,
-        "to": 2021.9166666666667
       },
       {
         "role": "Junior Web Developer",
         "company": "Optimist Hub | 360 Kreatif Dijital Ajans",
         "location": "İstanbul",
         "period": "Şubat 2020 — Haziran 2020",
-        "overview": "Ajans müşterileri için UI/UX tasarımlarını HTML, CSS, JavaScript ve Bootstrap ile duyarlı web arayüzlerine dönüştürdüm.",
+        "overview": "Mesleğe başladığım yer, bir dijital ajans. Markalar için hazırlanan tasarımları çalışan web sayfalarına dönüştürdüm.",
         "responsibilities": [
-          "UI/UX tasarımlarını duyarlı web arayüzlerine çevirmek",
-          "HTML, CSS, JavaScript ve Bootstrap ile müşteri sayfaları teslim etmek"
+          "Kampanya ve kurumsal sayfalar: telefon ve bilgisayarda düzgün çalışan arayüzler"
         ],
         "contributions": [
-          "Kampanya ve kurumsal sayfalarda hızlı iterasyon sağladım",
-          "Tasarımdan tarayıcıya duyarlı arayüz teslimi yaptım"
+          "Tasarımdan sayfaya: UI/UX tasarımlarını HTML, CSS, JavaScript ve Bootstrap ile geliştirdim"
         ],
         "stack": [
           "HTML",
@@ -848,6 +1018,31 @@
         "products": [],
         "from": 2020.0833333333333,
         "to": 2020.5
+      },
+      {
+        "role": "Gönüllü Öğretim Asistanı",
+        "company": "Kodluyoruz",
+        "location": "İstanbul",
+        "period": "Mayıs 2021 — Kasım 2021",
+        "overview": "Kodluyoruz, yazılım eğitimleri düzenleyen bir topluluk. İki dönem boyunca web geliştirme bootcamp’inde öğrencilere gönüllü olarak destek verdim.",
+        "responsibilities": [
+          "Hata ayıklama: öğrencilerin takıldığı sorunları birlikte çözmek",
+          "İyi pratikler: modern web standartlarını aktarmak"
+        ],
+        "contributions": [
+          "Kod incelemesi: HTML, CSS, JavaScript ve React ödevlerine geri bildirim verdim",
+          "Mentorluk: bitirme projelerinde frontend mimarisi konusunda yol gösterdim"
+        ],
+        "stack": [
+          "React",
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "products": [],
+        "from": 2021.3333333333333,
+        "to": 2021.9166666666667,
+        "volunteer": true
       }
     ]
   },
@@ -867,6 +1062,7 @@
           "Ant Design",
           "Material UI",
           "Tailwind",
+          "Bootstrap",
           "SCSS/SASS (BEM)",
           "Styled-components",
           "Figma"
@@ -880,8 +1076,17 @@
           "Redux",
           "Redux Toolkit",
           "Context API",
+          "Axios",
+          "TanStack Query"
+        ]
+      },
+      {
+        "title": "Backend",
+        "items": [
+          ".NET Core",
           "REST API",
-          "Axios"
+          "Supabase",
+          "PostgreSQL"
         ]
       },
       {
@@ -896,7 +1101,9 @@
           "GitHub",
           "ESLint",
           "Jenkins",
-          "CI/CD"
+          "CI/CD",
+          "React Testing Library",
+          "Playwright"
         ]
       },
       {
@@ -912,11 +1119,12 @@
     ]
   },
   "about": {
-    "title": "Merhaba, ben Furkan.\nSenior Frontend Developer’ım. Tasarımı hızlı çalışan arayüzlere dönüştürüyorum.",
+    "title": "Merhaba, ben Furkan.",
     "photoAlt": "Furkan Kılıçer’in portre fotoğrafı",
     "paragraphs": [
-      "2021’den beri Kartega’dayım. Yüksek trafikli bir B2B e-ticaret panelini tek parçadan micro-frontend yapısına taşıyan kilit geliştiricilerden biriydim. Modül başına build ve test süresi yaklaşık 15–20 dakikadan 2–3 dakikaya indi.",
-      "Figma’daki tasarımı çalışan bileşenlere dönüştürüyor, tekrar kullanılabilecek olanları Ophelia tasarım sistemine ekliyorum. Kod incelemesi yapıyor, sayfaların Core Web Vitals değerlerini takip ediyorum. 2021’de Kodluyoruz’da bootcamp öğrencilerinin kodlarını da inceledim."
+      "6 yıllık deneyime sahip bir Senior Frontend Developer’ım. Kartega’da fintech, pazaryeri ve kurumsal platformlar geliştiriyorum; 30’dan fazla projede görev aldım.",
+      "Ağırlıklı olarak React, Next.js ve TypeScript kullanıyorum. Bootstrap ve .NET Core ile de projeler geliştirdim, yapay zeka entegrasyonları yaptım. Yeniliklere açığım.",
+      "Bir ekranı Figma’dan yayına kadar götürüyor, ortak parçaları tekrar kullanılabilir bileşenlere dönüştürüyorum. Yüksek trafikli platformlarda Core Web Vitals metriklerini %40 iyileştirdim."
     ],
     "contact": {
       "title": "CV ve iletişim",
@@ -928,7 +1136,7 @@
     },
     "path": {
       "work": "İş",
-      "education": "Eğitim ve dil",
+      "education": "Eğitim, gönüllülük ve dil",
       "more": "Deneyimin tamamı",
       "entries": [
         {
@@ -938,7 +1146,7 @@
         },
         {
           "name": "İngilizce",
-          "detail": "Orta seviye, teknik okuma rahat",
+          "detail": "B1, teknik dokümanları rahat okuyorum",
           "years": "",
           "mark": "EN"
         }
@@ -981,7 +1189,7 @@
         },
         {
           "question": "Hangi teknolojilerle çalışıyor?",
-          "answer": "Ağırlıklı olarak React, Next.js ve TypeScript. Durum yönetiminde Redux Toolkit ve Context API, arayüzde Tailwind, Ant Design ve Ophelia tasarım sistemi, micro-frontend yapılarda Webpack 5 Module Federation kullanıyor."
+          "answer": "Ağırlıklı olarak React, Next.js ve TypeScript. Durum yönetiminde Redux Toolkit ve Context API, veri tarafında Axios ve TanStack Query, arayüzde Tailwind, Ant Design ve Ophelia tasarım sistemi, testte React Testing Library ve Playwright, micro-frontend yapılarda Webpack 5 Module Federation kullanıyor. Bootstrap ve .NET Core ile de çalıştı. Yapay zeka entegrasyonları da yaptı."
         },
         {
           "question": "Micro-frontend deneyimi var mı?",
@@ -989,7 +1197,7 @@
         },
         {
           "question": "Hangi projelerde çalıştı?",
-          "answer": "Lidio, Paynet, Azerlotereya, BEK Marketplace, GAIN, Hyundai, Kemer Country ve THY Opet, arayüzünde çalıştığı projelerden bazıları. Tamamı Projeler sayfasında."
+          "answer": "Kartega’da 30’dan fazla projede görev aldı. Laviya, Ahenka, Lidio, Paynet, Azerlotereya, BEK Marketplace, GAİN, Hyundai, Kemer Country ve THY Opet bunlardan bazıları. Seçilmiş işlerin ayrıntıları Projeler sayfasında. Bunların dışında Diamond PPF Turkey’nin sitesini ve yönetim panelini sıfırdan tek başına geliştirdi."
         },
         {
           "question": "Furkan Kılıçer ile nasıl iletişime geçilir?",

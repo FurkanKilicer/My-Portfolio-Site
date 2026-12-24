@@ -13,12 +13,12 @@ export const LOGOS: Record<string, string> = {
   Nişantaşı: "/about/nisantasi.webp",
 };
 
-/** Projects on the washing line, by `slug`, with a 4:5 picture or a phone screenshot. The line is laid out for four. */
+/** Featured projects on the About page, by `slug`; `on` is the text colour that reads on `colour`. */
 export const FEATURED = [
-  { slug: "azerlotereya", image: "/products/mobile/azerlotereya.webp" },
-  { slug: "gain", image: "/products/mobile/gain.webp" },
-  { slug: "hyundai", image: "/about/hyundai.webp" },
-  { slug: "sansgroup", image: "/products/mobile/sansgroup.webp" },
+  { slug: "hyundai", colour: "#2b3fff", on: "#fff" },
+  { slug: "laviya", colour: "#ff8fc0", on: "#101418" },
+  { slug: "ahenka", colour: "#ffc21a", on: "#101418" },
+  { slug: "diamond-ppf", colour: "#00b383", on: "#101418" },
 ];
 
 /** `image`: poster, 2:3. Matrix is small (260 px wide); replace it when a larger one turns up. */

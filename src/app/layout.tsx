@@ -22,14 +22,16 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-// Runs before paint so theme and locale never flash. The address decides the language; who chose English before goes to /en. The theme is the system's, unless switched in this tab.
+// Runs before paint so theme and locale never flash. At / the language is the one chosen before, or else the browser's own: Turkish, or English for everyone else, who goes to /en.
+// Search engines read with an English browser; they stay, or / would drop out of their results. The theme is the system's, unless switched in this tab.
 const bootScript = `
 try {
   if ((sessionStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark") document.documentElement.classList.add("dark");
   const english = /^\\/en(\\/|$)/.test(location.pathname);
-  const chosen = localStorage.getItem("locale") === "en";
-  document.documentElement.lang = english || (chosen && location.pathname !== "/") ? "en" : "tr";
-  if (chosen && location.pathname === "/") location.replace("/en" + location.search + location.hash);
+  const robot = /bot|crawl|spider|slurp|google|lighthouse/i.test(navigator.userAgent);
+  const wanted = localStorage.getItem("locale") || (robot || /^tr/i.test(navigator.language) ? "tr" : "en");
+  document.documentElement.lang = english || (wanted === "en" && location.pathname !== "/") ? "en" : "tr";
+  if (wanted === "en" && location.pathname === "/") location.replace("/en" + location.search + location.hash);
 } catch {}
 `;
 
