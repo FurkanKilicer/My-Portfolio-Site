@@ -136,14 +136,49 @@ function Path() {
   );
 }
 
-/** Panels in the toys' colours: the one under the pointer or keyboard focus opens, the others stay narrow beside it. */
+/** Panels in the toys' colours: the one under the pointer or keyboard focus opens, the others stay narrow beside it. Scrolling past opens them in turn. */
 function Featured() {
   const { t } = useI18n();
   const [shown, setShown] = useState(FEATURED[0].slug);
+  const list = useRef<HTMLUListElement>(null);
+  const scrolled = useRef(0);
+
+  useEffect(() => {
+    const el = list.current!;
+    const room = el.closest<HTMLElement>(".room")!;
+    let turn = 0;
+    const look = (e: Event) => {
+      scrolled.current = e.timeStamp;
+      const box = el.getBoundingClientRect();
+      const view = room.getBoundingClientRect();
+      const right = room.scrollWidth - room.clientWidth;
+      const down = room.scrollHeight - room.clientHeight;
+      const [at, end, size, middle] =
+        right > down
+          ? [room.scrollLeft, right, view.width, box.left - view.left + box.width / 2]
+          : [room.scrollTop, down, view.height, box.top - view.top + box.height / 2];
+      // From when their middle is at three quarters of the page to when it is at one quarter, or the page ends.
+      const from = Math.max(0, at + middle - size * 0.75);
+      const to = Math.min(end, at + middle - size * 0.25);
+      const next = Math.max(0, Math.min(FEATURED.length - 1, Math.floor(((at - from) / Math.max(1, to - from)) * FEATURED.length)));
+      if (next === turn) return;
+      turn = next;
+      // What the keyboard is on stays open.
+      if (!el.querySelector(":focus-visible")) setShown(FEATURED[next].slug);
+    };
+    room.addEventListener("scroll", look, { passive: true });
+    return () => room.removeEventListener("scroll", look);
+  }, []);
+
+  // Panels also pass under a pointer that lies still, and a hand on the wheel is never quite still.
+  const point = (e: React.PointerEvent, slug: string) => {
+    if ((e.movementX || e.movementY) && e.timeStamp - scrolled.current > 250) setShown(slug);
+  };
+
   return (
     <section className="room-col about-featured">
       <h3 className="about-label">{t.about.personal.featured}</h3>
-      <ul className="picks">
+      <ul ref={list} className="picks">
         {FEATURED.map(({ slug, colour, on }) => {
           const item = t.products.items.find((product) => product.slug === slug)!;
           return (
@@ -152,7 +187,7 @@ function Featured() {
               className={`pick ${shown === slug ? "is-shown" : ""}`}
               style={{ "--fill": colour, "--on": on } as React.CSSProperties}
             >
-              <a href={`#${slug}`} onPointerEnter={() => setShown(slug)} onFocus={() => setShown(slug)}>
+              <a href={`#${slug}`} onPointerMove={(e) => point(e, slug)} onFocus={() => setShown(slug)}>
                 {/* One of the two names is hidden: this one on a phone, the other where panels open */}
                 <b className="pick-spine">{item.name}</b>
                 <span className="pick-body">

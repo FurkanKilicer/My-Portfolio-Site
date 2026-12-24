@@ -29,6 +29,7 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 | Open | The world pans (`.world`, one transform) | 950 ms ease-in-out |
 | | Toys move into the strip | tied to the pan, same start and end |
 | | Page content rises 20 px, 50 ms apart, at most 5 steps | from 600 ms |
+| Featured projects, About | Their panels open in turn while the page scrolls past; moving the pointer onto one, or keyboard focus, opens that one | 450 ms each |
 | Swap | Old page fades, new content rises | 160 ms, from 90 ms |
 | Close | Same path back | same |
 | Theme | New theme opens as a circle from its button | 700 ms ease-in-out |
