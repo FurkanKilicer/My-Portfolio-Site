@@ -1199,12 +1199,19 @@ body {
 .room.is-open .trunk {
   animation: grow 1300ms var(--ease-in-out) 500ms backwards;
 }
+/* Scaled, not uncovered: that way it is drawn once, not again for every frame */
 @keyframes grow {
   from {
-    clip-path: circle(0);
+    transform: scale(0);
   }
-  to {
-    clip-path: circle(80%);
+}
+/* On a phone the large drawings stand still and flat. Their shadows and this animation froze the page while it slid in. */
+@media (max-width: 47.99rem) {
+  .room.is-open .trunk {
+    animation: none;
+  }
+  .room :is(.trunk, .crate, .toolbox, .mailbox, .tool-mark) {
+    filter: none;
   }
 }
 
