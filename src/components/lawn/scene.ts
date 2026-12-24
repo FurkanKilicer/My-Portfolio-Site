@@ -719,8 +719,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
 
   // ---- Loop ----
   const render = (dt: number) => {
-    // On a phone the wind dies down when nobody touches the lawn, and then nothing is drawn.
-    pace = MathUtils.damp(pace, width < 768 && performance.now() - lastInput > 2000 ? 0 : 1, 2.5, dt);
+    pace = MathUtils.damp(pace, performance.now() - lastInput > windLasts() ? 0 : 1, 2.5, dt);
     if (!reduce) uniforms.uTime.value += dt * pace;
     const n = (uniforms.uNight.value = dark() ? 1 : 0);
     sky.intensity = MathUtils.lerp(2, 1.5, n);
@@ -752,11 +751,14 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     renderer.render(scene, camera);
   };
 
+  /** On a phone the wind dies down when nobody touches the lawn, and then nothing is drawn: at once beside a page, late on the lawn itself. */
+  const windLasts = () => (width >= 768 ? Infinity : side ? 2000 : 45_000);
+
   const loop = (now: number) => {
     const elapsed = now - last;
-    raf = width < 768 && now - lastInput > 4500 ? 0 : requestAnimationFrame(loop);
+    raf = now - lastInput > windLasts() + 2500 ? 0 : requestAnimationFrame(loop);
     // Nobody is playing: half the frames are enough for wind. Beside a page that is so sooner, the page needs them more.
-    const calm = now - lastInput > (side ? 1500 : 5000);
+    const calm = now - lastInput > (side || width < 768 ? 1500 : 5000);
     if (calm && elapsed < 30) return;
     // A 120 or 144 Hz screen gets every other frame; only toys that travel with the page need them all.
     if (elapsed < 10 && !gathering && !drag) return;
