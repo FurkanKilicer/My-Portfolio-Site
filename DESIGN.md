@@ -17,7 +17,8 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 - Below 688 px of height, sideways pages scroll down too.
 - There are no scrollbars. While a page goes on, a button on its edge says which way (`panels/Room.tsx`); after the first scroll only its arrow stays, and at the end it goes. On a phone nothing floats over the text: that button goes at the first scroll, the back button scrolls away, and on About so do language and theme. The lawn strip is always there to go back.
 - The URL hash is the open page, so links and browser Back work. Escape, the back button and a click on the strip's grass return to the lawn.
-- Two pages on the same side swap in place; nothing pans.
+- Two pages on the same side swap in place; nothing pans. On a phone, where nearly all pages are on one side, they slide past each other in the order of the strip (`ORDER` in `lawn/items.ts`).
+- The way back is a round tuft of grass.
 
 ## Motion
 
@@ -50,7 +51,7 @@ A version with a design canvas instead of grass is on the local branch `yedek/tu
 | --- | --- |
 | A toy's shape | its part of `scripts/toys/`, then `node scripts/toys/make.mjs` |
 | Where toys lie, which side a page is on, strip size | `src/components/lawn/items.ts` |
-| Order in the strip | `ORDER` in `src/components/lawn/scene.ts` |
+| Order in the strip | `ORDER` in `src/components/lawn/items.ts` |
 | Page content | `src/locales/{tr,en}.json` |
 | Page layout | `src/components/panels/` |
 | Pan speed and easing | `.world` in `src/app/globals.css` (keep `.room`'s delay equal to it; the toys follow by themselves) |

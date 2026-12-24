@@ -27,14 +27,10 @@ import {
   WebGLRenderer,
   type Material,
 } from "three";
-import { LAWN_ITEMS, RIM, STRIP, type LawnId, type Side } from "./items";
+import { LAWN_ITEMS, ORDER, RIM, STRIP, type LawnId, type Side } from "./items";
 import { openToys } from "./toys";
 
 const COUNT = LAWN_ITEMS.length;
-// In the strip: who, then the work, then how to get in touch.
-const ORDER: LawnId[] = [
-  "about", "projects", "architecture", "experience", "expertise", "contact",
-];
 const VIEW_HEIGHT = 20; // world units from top to bottom of the screen
 const TILT = MathUtils.degToRad(60);
 const TRAIL_SIZE = 256;

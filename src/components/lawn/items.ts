@@ -14,6 +14,9 @@ export const LAWN_ITEMS = [
 
 export type LawnId = (typeof LAWN_ITEMS)[number]["id"];
 
+/** From left to right in the strip: who, then the work, then how to get in touch. */
+export const ORDER: LawnId[] = ["about", "projects", "architecture", "experience", "expertise", "contact"];
+
 export type Side = "left" | "right" | "top" | "bottom";
 
 /** Where each page lies around the lawn. Project pages are not listed: they are on the left. */

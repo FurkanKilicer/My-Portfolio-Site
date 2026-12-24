@@ -135,6 +135,19 @@ export function IconArrowUpRight({ className }: { className?: string }) {
   );
 }
 
+/** A tuft of the lawn; its blades sway under the pointer (.tuft in the stylesheet). */
+export function IconGrass({ className = "" }: { className?: string }) {
+  return (
+    <svg className={`tuft ${className}`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8.6 21C7.8 17.6 5.6 15.2 2.2 14c4.6-.1 7.7 2.3 8.6 7z" />
+      <path d="M15.4 21c.8-3.4 3-5.8 6.4-7-4.6-.1-7.7 2.3-8.6 7z" />
+      <path d="M9.6 21C9.2 14.8 7.6 10.200 4.600 6.600c4.800 2.300 7.400 7.600 7.500 14.400z" />
+      <path d="M14.400 21c.300-6.600 2-11.400 5.200-15.200-5 2.500-7.700 8.100-7.700 15.200z" />
+      <path d="M10.400 21C10 14.600 10.500 8.400 12.400 2.400c1.700 6.200 2 12.400 1.200 18.600z" />
+    </svg>
+  );
+}
+
 export function IconDownload({ className }: { className?: string }) {
   return (
     <svg

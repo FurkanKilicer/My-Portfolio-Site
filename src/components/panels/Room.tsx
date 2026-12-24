@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { IconArrowRight } from "@/components/icons";
+import { IconArrowRight, IconGrass } from "@/components/icons";
 import type { Side } from "@/components/lawn/items";
 import { closePanel } from "@/components/lawn/usePanel";
 import { useI18n } from "@/i18n/LanguageProvider";
@@ -112,9 +112,8 @@ export function Room({
   return (
     <>
       <section ref={ref} tabIndex={-1} aria-label={title} data-at={side} data-moved={moved || undefined} className={`room ${open ? "is-open" : ""}`}>
-        <button type="button" onClick={closePanel} className="room-back press touch">
-          <IconArrowRight className="h-4 w-4 rotate-180" />
-          {t.lawn.close}
+        <button type="button" onClick={closePanel} aria-label={t.lawn.close} title={t.lawn.close} className="room-back press">
+          <IconGrass className="h-8 w-8" />
         </button>
         {children}
       </section>
