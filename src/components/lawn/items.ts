@@ -32,17 +32,20 @@ export const SIDES: Record<string, Side> = {
 export const RIM = 14;
 
 /** How much of the screen the lawn keeps while a page is open: a share of it, but at least `min` px. */
-export const STRIP = { x: { share: 0.15, min: 128 }, y: { share: 0.17, min: 136 } };
+const STRIP = { x: { share: 0.15, min: 128 }, y: { share: 0.17, min: 136 } };
+
+/** The strip on a screen of this size, in px. On phones (below 768 px) a page to the left or right takes the whole screen. */
+export const stripOf = (width: number, height: number) => ({
+  x: width < 768 ? 0 : Math.max(STRIP.x.share * width, STRIP.x.min),
+  y: Math.max(STRIP.y.share * height, STRIP.y.min),
+});
 
 /** The same sizes for the stylesheet. */
 export const STRIP_SIZES = {
   "--rim": `${RIM}px`,
-  "--strip-x": `max(${STRIP.x.share * 100}vw, ${STRIP.x.min}px)`,
+  // 0 up to 767 px
+  "--strip-x": `min(max(${STRIP.x.share * 100}vw, ${STRIP.x.min}px), max(0px, 100vw - 767px) * 999)`,
   "--strip-y": `max(${STRIP.y.share * 100}dvh, ${STRIP.y.min}px)`,
 } as React.CSSProperties;
 
-/** A phone is too narrow for a strip beside the page, so those pages go below the lawn. */
-export const sideOf = (id: string, narrow: boolean): Side => {
-  const side = SIDES[id] ?? "left";
-  return narrow && side !== "top" ? "bottom" : side;
-};
+export const sideOf = (id: string): Side => SIDES[id] ?? "left";

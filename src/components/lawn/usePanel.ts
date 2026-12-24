@@ -13,13 +13,3 @@ export function closePanel() {
   history.pushState(null, "", window.location.pathname + window.location.search);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
-
-const NARROW = "(max-width: 47.99rem)";
-const subscribeNarrow = (listener: () => void) => {
-  const query = window.matchMedia(NARROW);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-};
-
-export const useNarrow = () =>
-  useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);

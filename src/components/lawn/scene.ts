@@ -27,7 +27,7 @@ import {
   WebGLRenderer,
   type Material,
 } from "three";
-import { LAWN_ITEMS, ORDER, RIM, STRIP, type LawnId, type Side } from "./items";
+import { LAWN_ITEMS, ORDER, RIM, stripOf, type LawnId, type Side } from "./items";
 import { openToys } from "./toys";
 
 const COUNT = LAWN_ITEMS.length;
@@ -376,6 +376,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
   let stopped = false;
   let side: Side | null = null;
   let pan: Animation | undefined; // the CSS transition that slides the page
+  let away = false; // on a phone, a page to the left or right leaves nothing of the lawn in view
   let gathering = false; // toys are on their way to toX/toZ and ignore each other
   let size = 1;
   let hover = -1;
@@ -409,14 +410,17 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
   const hang = { now: 1.15, from: 1.15, to: 1.15 };
   let slid = 1;
   const arrange = (jump: boolean) => {
-    const across = Math.max(STRIP.x.share * (width + RIM * 2), STRIP.x.min) - RIM;
-    const down = Math.max(STRIP.y.share * (height + RIM * 2), STRIP.y.min) - RIM;
-    const column = side === "left" || side === "right";
+    const strip = stripOf(width + RIM * 2, height + RIM * 2);
+    const across = strip.x - RIM;
+    const down = strip.y - RIM;
+    const beside = side === "left" || side === "right";
+    away = beside && strip.x === 0;
+    const column = beside && !away;
     // The page is on the left, so the lawn's own left edge is what stays in view, and so on.
-    view.x = side === "right" ? width - across : 0;
+    view.x = column && side === "right" ? width - across : 0;
     view.y = side === "bottom" ? height - down : 0;
     view.w = column ? across : width;
-    view.h = side && !column ? down : height;
+    view.h = side && !beside ? down : height;
 
     const narrow = width < 768;
     size = radius;
@@ -424,7 +428,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     const from = column ? 88 : width * 0.03;
     const to = column ? height - 24 : side === "bottom" && !narrow ? width - 130 : width * 0.97;
     const pitch = (to - from) / COUNT;
-    if (side) size = Math.min(radius, (Math.min(pitch * (column ? 0.64 : 0.8), (column ? across : down) * 0.55) / 2) * (VIEW_HEIGHT / height));
+    if (side && !away) size = Math.min(radius, (Math.min(pitch * (column ? 0.64 : 0.8), (column ? across : down) * 0.55) / 2) * (VIEW_HEIGHT / height));
     hang.from = hang.now;
     hang.to = 1.15;
     if (column) {
@@ -436,7 +440,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     toys.forEach((toy, i) => {
       const [x, y] = narrow ? LAWN_ITEMS[i].mobile : LAWN_ITEMS[i].desktop;
       const slot = from + pitch * (ORDER.indexOf(toy.id) + 0.5);
-      if (!side) toWorld(x * width, y * height, place);
+      if (!side || away) toWorld(x * width, y * height, place);
       else if (column) toWorld(view.x + across / 2, slot - pitch * 0.06, place);
       else toWorld(slot, view.y + down * (side === "bottom" ? 0.64 : 0.55), place);
       toy.fromX = toy.x;
@@ -740,6 +744,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
       pupil.position.y = MathUtils.damp(pupil.position.y, pupilHome[i].y + (dy / reach) * pupilReach, 12, dt);
     });
     pinLabels();
+    if (away && !gathering) return;
     // Beside a page only a strip of the lawn is in view. Drawing the rest as well is what made pages stutter.
     const strip = side && !gathering;
     renderer.setScissorTest(!!strip);

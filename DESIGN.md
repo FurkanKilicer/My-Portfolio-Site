@@ -13,12 +13,12 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 | About | above | sideways |
 | All projects, Experience | below | sideways |
 
-- On phones there is no room beside a page: everything except About goes below the lawn, and pages scroll down.
+- On phones every page keeps its side, and pages scroll down. Pages to the left and right fill the screen, without the strip; above and below it stays.
 - Below 688 px of height, sideways pages scroll down too.
-- There are no scrollbars. While a page goes on, a button on its edge says which way (`panels/Room.tsx`); after the first scroll only its arrow stays, and at the end it goes. On a phone nothing floats over the text: that button goes at the first scroll, the back button scrolls away, and on About so do language and theme. The lawn strip is always there to go back.
+- There are no scrollbars. While a page goes on, a button on its edge says which way (`panels/Room.tsx`); after the first scroll only its arrow stays, and at the end it goes. On a phone that button goes at the first scroll, and so do language and theme, except where they lie on the strip. The back button scrolls away where the strip is there to go back, and stays on pages without it.
 - The URL hash is the open page, so links and browser Back work. Escape, the back button and a click on the strip's grass return to the lawn.
-- Two pages on the same side swap in place; nothing pans. On a phone, where nearly all pages are on one side, they slide past each other in the order of the strip (`ORDER` in `lawn/items.ts`).
-- The way back is a round tuft of grass.
+- Two pages on the same side swap in place; nothing pans.
+- The way back is a round tuft of grass. Its name shows beside it on hover and keyboard focus.
 
 ## Motion
 

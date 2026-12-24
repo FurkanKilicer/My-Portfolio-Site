@@ -20,7 +20,7 @@ const Expertise = memo(ExpertisePage);
 const Projects = memo(ProjectsPage);
 
 /** Every page is in the HTML from the start, so search engines can read it. */
-export function Rooms({ current, narrow }: { current: string; narrow: boolean }) {
+export function Rooms({ current }: { current: string }) {
   const { t } = useI18n();
   const l = t.lawn.labels;
   const project = t.products.items.find((item) => item.slug === current);
@@ -35,7 +35,7 @@ export function Rooms({ current, narrow }: { current: string; narrow: boolean })
   if (current && !visited.includes(current)) setVisited([...visited, current]);
 
   const room = (id: string, title: string, children: React.ReactNode) => (
-    <Room open={current === id} side={sideOf(id, narrow)} title={title}>
+    <Room open={current === id} side={sideOf(id)} title={title}>
       {children}
     </Room>
   );
@@ -49,7 +49,7 @@ export function Rooms({ current, narrow }: { current: string; narrow: boolean })
       {room("projects", l.projects, <Projects open={current === "projects"} pictures={visited.includes("projects")} />)}
       {room("contact", l.contact, <Contact open={current === "contact"} />)}
       {shown ? (
-        <Room key={shown.slug} open={!!project} side={sideOf(shown.slug, narrow)} title={shown.name}>
+        <Room key={shown.slug} open={!!project} side={sideOf(shown.slug)} title={shown.name}>
           <Project item={shown} />
         </Room>
       ) : null}

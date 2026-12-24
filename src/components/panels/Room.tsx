@@ -112,8 +112,11 @@ export function Room({
   return (
     <>
       <section ref={ref} tabIndex={-1} aria-label={title} data-at={side} data-moved={moved || undefined} className={`room ${open ? "is-open" : ""}`}>
-        <button type="button" onClick={closePanel} aria-label={t.lawn.close} title={t.lawn.close} className="room-back press">
+        <button type="button" onClick={closePanel} aria-label={t.lawn.close} className="room-back press">
           <IconGrass className="h-8 w-8" />
+          <span aria-hidden="true" className="room-tip">
+            {t.lawn.close}
+          </span>
         </button>
         {children}
       </section>

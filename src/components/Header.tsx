@@ -11,7 +11,7 @@ export function Header() {
   const button = "press touch grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 text-sm font-bold text-black";
 
   return (
-    <header className="site-header absolute right-3 top-3 z-10 flex gap-2 sm:right-5 sm:top-5">
+    <header className="site-header absolute right-5 top-3 z-10 flex gap-2 md:top-5">
       {/* A real link, so search engines find the other language too */}
       <a
         href={locale === "tr" ? "/en" : "/"}
