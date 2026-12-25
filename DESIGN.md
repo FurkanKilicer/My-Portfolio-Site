@@ -64,7 +64,7 @@ A version with a design canvas instead of grass is on the local branch `yedek/tu
 
 About is one long row: badge, introduction, contact, work and education, featured projects as coloured panels of which one is open, films. The projects are chosen in `panels/about-data.ts`; the CV link there is still a placeholder. The film posters (`public/about/films/`) are the official ones and belong to their studios.
 
-The page starts with a name badge on a lanyard (`panels/Badge.tsx`, photo in `public/furkan.webp`). A small rope simulation, no library, lets it fall in, swing, stretch and be thrown; a click turns it to a QR code (`public/contact-qr.svg`) that saves the contact. If phone or email change, that file has to be made again.
+The page starts with a name badge on a lanyard (`panels/Badge.tsx`, photo in `public/furkan.webp`). A small rope simulation, no library, lets it fall in, swing, stretch and be thrown; a click anywhere on it, as its key says, turns it to a QR code (`public/contact-qr.svg`) that saves the contact. If phone or email change, that file has to be made again.
 
 The contact tiles are glass (`.glass`). Glass only shows over something, so three circles in the toy colours sit behind them (`.glass-shapes`). Use it there only. Under the pointer a tile fills with the colour of the shape behind it (`.flood`).
 

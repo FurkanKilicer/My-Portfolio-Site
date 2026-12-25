@@ -1189,11 +1189,33 @@ html.dark .room-back {
   inset: 0;
   z-index: 2;
   border-radius: 26px;
-  cursor: grab;
+  cursor: pointer;
   touch-action: pan-y;
 }
 .badge-grip:active {
   cursor: grabbing;
+}
+/* Says that the card turns; it answers when any part of the card is pressed */
+.badge-flip {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 3;
+  display: flex;
+  height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.badge-swing:has(.badge-grip:active) .badge-flip {
+  translate: 0 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .badge-swing:has(.badge-grip:hover) .badge-flip {
+    --face: var(--cart);
+  }
 }
 
 /* Wide: one row that always fits the height. The parts keep their proportions and shrink together. */

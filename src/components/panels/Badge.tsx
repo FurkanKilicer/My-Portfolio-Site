@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { IconTurn } from "@/components/icons";
 import { useI18n } from "@/i18n/LanguageProvider";
 
 /*
@@ -207,6 +208,13 @@ export function Badge({ open }: { open: boolean }) {
   }, [open]);
 
   const [first, ...rest] = t.hero.name.split(" ");
+  // Only the look of a button: the whole card is one (.badge-grip)
+  const flip = (
+    <span aria-hidden className="key badge-flip">
+      <IconTurn className="h-3.5 w-3.5" />
+      {t.about.badge.flip}
+    </span>
+  );
   return (
     <div ref={wrap} className="badge-drop">
       <svg ref={strap} aria-hidden className="badge-strap">
@@ -249,6 +257,7 @@ export function Badge({ open }: { open: boolean }) {
                 <p className="mt-3 text-[0.9375rem] font-semibold leading-snug">{t.hero.role.split(" / ")[0]}</p>
                 <p className="text-[0.9375rem] text-white/70">{t.hero.location}</p>
               </div>
+              {flip}
               <span aria-hidden className="badge-foil" />
             </div>
 
@@ -258,6 +267,7 @@ export function Badge({ open }: { open: boolean }) {
               <img src="/contact-qr.svg" alt={t.about.badge.qrAlt} width={208} height={208} loading="lazy" draggable={false} />
               <p className="mt-4 text-xl font-bold leading-tight">{t.about.badge.scan}</p>
               <p className="mt-auto text-[0.9375rem] font-semibold leading-snug">{t.hero.availability}</p>
+              {flip}
               <span aria-hidden className="badge-foil" />
             </div>
           </div>

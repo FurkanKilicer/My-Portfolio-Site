@@ -48,40 +48,28 @@ export function IconMail({ className }: { className?: string }) {
   );
 }
 
+/* Sun and moon are in the colours of the toys, with a lit side like them */
 export function IconSun({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4" />
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path
+        d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"
+        stroke="#ff8a1f"
+        strokeWidth="2.8"
         strokeLinecap="round"
-        d="M12 3v1.5M12 19.5V21M4.93 4.93l1.06 1.06M18.01 18.01l1.06 1.06M3 12h1.5M19.5 12H21M4.93 19.07l1.06-1.06M18.01 5.99l1.06-1.06"
       />
+      <circle cx="12" cy="12" r="5.6" fill="#ff9d1f" />
+      <circle cx="11.5" cy="11.4" r="4.8" fill="#ffc21a" />
     </svg>
   );
 }
 
 export function IconMoon({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5Z"
-      />
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10.2 2.6a9.6 9.6 0 1 0 11.2 11.6A7.8 7.8 0 0 1 10.2 2.6Z" fill="#2b3fff" />
+      <path d="M8.2 4.6a8 8 0 0 0-2.9 12.6A10.6 10.6 0 0 1 8.2 4.6Z" fill="#8b97ff" />
+      <path d="M17.6 2.2l1.2 2.9 2.9 1.2-2.9 1.2-1.2 2.9-1.2-2.9-2.9-1.2 2.9-1.2Z" fill="#ffc21a" stroke="#ffc21a" strokeWidth="1" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -116,6 +104,23 @@ export function IconArrowRight({ className }: { className?: string }) {
       aria-hidden="true"
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+export function IconTurn({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 3.5v5h-5" />
     </svg>
   );
 }

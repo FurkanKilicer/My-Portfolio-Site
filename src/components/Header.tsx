@@ -46,10 +46,10 @@ export function Header() {
         type="button"
         onClick={toggleTheme}
         data-theme-toggle
-        className="key touch grid h-9 min-w-9 place-items-center px-2"
+        className="key touch grid h-9 min-w-9 place-items-center px-1.5"
         aria-label={t.a11y.toggleTheme}
       >
-        {theme === "dark" ? <IconSun className="h-4.5 w-4.5" /> : <IconMoon className="h-4.5 w-4.5" />}
+        {theme === "dark" ? <IconSun className="h-5.5 w-5.5" /> : <IconMoon className="h-5.5 w-5.5" />}
       </button>
     </header>
   );

@@ -1159,7 +1159,8 @@
       "nextFilm": "Next film"
     },
     "badge": {
-      "turn": "Turn the badge over",
+      "turn": "Flip the badge",
+      "flip": "Flip",
       "scan": "Scan it to save my contact.",
       "qrAlt": "QR code with Furkan Kılıçer’s contact details"
     }

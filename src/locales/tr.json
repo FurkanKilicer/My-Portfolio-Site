@@ -1123,7 +1123,7 @@
     "photoAlt": "Furkan Kılıçer’in portre fotoğrafı",
     "paragraphs": [
       "6 yıllık deneyime sahip bir Senior Frontend Developer’ım. Kartega’da fintech, pazaryeri ve kurumsal platformlar geliştiriyorum; 30’dan fazla projede görev aldım.",
-      "Ağırlıklı olarak React, Next.js ve TypeScript kullanıyorum. Bootstrap ve .NET Core ile de projeler geliştirdim, yapay zekâ entegrasyonları yaptım. Yeniliklere açığım.",
+      "Ağırlıklı olarak React, Next.js ve TypeScript kullanıyorum. Bootstrap ve .NET Core ile de projeler geliştirdim, yapay zekâ entegrasyonları yaptım. Yeni fikirlere ve teknolojilere açığım.",
       "Bir ekranı Figma’dan yayına kadar götürüyor, ortak parçaları tekrar kullanılabilir bileşenlere dönüştürüyorum. Yüksek trafikli platformlarda Core Web Vitals metriklerini %40 iyileştirdim."
     ],
     "contact": {
@@ -1160,6 +1160,7 @@
     },
     "badge": {
       "turn": "Kartı çevir",
+      "flip": "Çevir",
       "scan": "Telefonunla tara, rehberine ekle.",
       "qrAlt": "Furkan Kılıçer’in iletişim bilgilerini içeren QR kod"
     }
