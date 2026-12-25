@@ -448,12 +448,12 @@
         "role": "Full-Stack Developer",
         "company": "Independent project",
         "tagline": "Website and admin panel for a car wrapping studio",
-        "overview": "The website and admin panel of a car wrapping studio in Beşiktaş, Istanbul. The studio offers paint protection film (PPF), window film, ceramic coating and colour changes.",
+        "overview": "The website and admin panel of a car wrapping studio in Beşiktaş, Istanbul. The studio offers paint protection film (PPF), window film, ceramic coating and color changes.",
         "contributions": [
           "Did everything end to end on my own: interface, database, admin panel and deployment",
           "Built a panel where the studio manages all of its content itself",
           "Protected the quote form against abuse with rate limits, origin checks and data validation",
-          "Prepared structured data, a sitemap and page metadata for search engines",
+          "Prepared structured data, a sitemap and page titles for search engines",
           "Wrote more than 150 automated tests"
         ],
         "workedOn": [
@@ -518,7 +518,7 @@
         "image": "/products/footboss.jpg",
         "tagline": "Football management game",
         "role": "Frontend Developer",
-        "overview": "A football management game for phones, and the website that introduces it. The game is built around owning a team, managing its budget and completing tasks.",
+        "overview": "A football management game for phones, and the website that introduces it. The game is based on building a team, managing its budget and completing tasks.",
         "workedOn": [
           "Product pages that introduce the game",
           "Links to the App Store and Google Play",
@@ -581,7 +581,7 @@
         "overview": "Destech’s device buyback site for consumers, made for selling used phones, tablets, computers and watches online.",
         "workedOn": [
           "Sale flow that starts from choosing a device",
-          "Basket and order tracking",
+          "Cart and order tracking",
           "Frequently asked questions"
         ],
         "contributions": [
@@ -847,11 +847,11 @@
         "mobile": "/products/mobile/ersey-kurumsal.webp",
         "url": "https://erseymakina.com/",
         "role": "Frontend Developer",
-        "overview": "The corporate website of Ersey Makina, which builds blowing, filling, labelling and packaging lines for drink and liquid food producers.",
+        "overview": "The corporate website of Ersey Makina, which builds blowing, filling, labeling and packaging lines for drink and liquid food producers.",
         "workedOn": [
           "Product selection by the drink to be produced",
           "Machine and product pages",
-          "Media centre and frequently asked questions",
+          "Media center and frequently asked questions",
           "Language selection and site search"
         ],
         "contributions": [
@@ -933,7 +933,7 @@
           "Quality: code review, automated tests and releases"
         ],
         "contributions": [
-          "Micro-frontend migration: I am one of the core developers who split a B2B commerce admin into separate modules",
+          "Micro-frontend migration: I am one of the core developers who split a B2B commerce admin into separately deployed modules",
           "Hyundai portal: I develop the entire frontend of the new version on my own",
           "Laviya and Ahenka: I develop the interfaces of Kartega’s own products"
         ],
@@ -1197,7 +1197,7 @@
         },
         {
           "question": "Which projects has Furkan worked on?",
-          "answer": "Furkan has worked on more than 30 projects at Kartega. Laviya, Ahenka, Lidio, Paynet, Azerlotereya, BEK Marketplace, GAİN, Hyundai, Kemer Country and THY Opet are some of them. Selected work is described on the Projects page. Outside Kartega, Furkan built the website and admin panel of Diamond PPF Turkey from scratch, alone."
+          "answer": "Furkan has worked on more than 30 projects at Kartega. Laviya, Ahenka, Lidio, Paynet, Azerlotereya, BEK Marketplace, GAIN, Hyundai, Kemer Country and THY Opet are some of them. Selected work is described on the Projects page. Outside Kartega, Furkan built the website and admin panel of Diamond PPF Turkey from scratch, alone."
         },
         {
           "question": "How do I contact Furkan Kılıçer?",
@@ -1207,10 +1207,19 @@
     }
   },
   "notFound": {
+    "metaTitle": "Page not found · Furkan Kılıçer",
     "code": "404",
     "title": "Nobody has mown this path yet.",
     "summary": "The page you are looking for is not here. Pick a toy and it will take you somewhere real.",
     "home": "Back to home"
+  },
+  "error": {
+    "title": "This page could not be loaded.",
+    "summary": "Something unexpected went wrong. You can try again or go back to the home page.",
+    "siteTitle": "The site could not be loaded.",
+    "siteSummary": "Something unexpected went wrong. Please try again.",
+    "retry": "Try again",
+    "home": "Home page"
   },
   "a11y": {
     "toggleTheme": "Toggle theme",

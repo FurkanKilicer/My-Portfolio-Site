@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { NotFoundPage } from "@/components/NotFoundPage";
+import tr from "@/locales/tr.json";
 
 export const metadata: Metadata = {
-  title: "Sayfa bulunamadı",
+  title: { absolute: tr.notFound.metaTitle },
   description: "Bu adres sitede yok. Ana sayfadan devam edebilirsin.",
   robots: { index: false, follow: true },
   alternates: {},

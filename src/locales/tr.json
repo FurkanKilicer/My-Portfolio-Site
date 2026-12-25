@@ -253,8 +253,8 @@
         "image": "/products/web/laviya.webp",
         "mobile": "/products/mobile/laviya.webp",
         "url": "https://laviya.app/",
-        "tagline": "Yazılım ekipleri ve yapay zeka ajanları için proje yönetimi",
-        "overview": "Yazılım ekipleri için bir proje yönetimi platformu. Benzerlerinden farkı, ekipteki geliştiricilerle yapay zeka ajanlarının işini aynı yerde yönetmesi. Kartega’nın kendi ürünü.",
+        "tagline": "Yazılım ekipleri ve yapay zekâ ajanları için proje yönetimi",
+        "overview": "Yazılım ekipleri için bir proje yönetimi platformu. Benzerlerinden farkı, ekipteki geliştiricilerle yapay zekâ ajanlarının işini aynı yerde yönetmesi. Kartega’nın kendi ürünü.",
         "contributions": [
           "Platformun arayüzünü Next.js ve Tailwind ile geliştiriyorum",
           "Uygulama durumunu Redux ile yönetiyorum",
@@ -263,12 +263,12 @@
         "workedOn": [
           "Gantt şemasıyla proje planlama",
           "Görev, efor ve toplantı takibi",
-          "Yapay zeka ajanlarına görev atama ve izleme",
+          "Yapay zekâ ajanlarına görev atama ve izleme",
           "Bütçe, hakediş ve verimlilik raporları",
           "Beş dilde kullanım"
         ],
         "role": "Kıdemli Frontend Developer",
-        "problem": "Ekipler planlamayı, görevleri, toplantıları ve raporları ayrı araçlarda tutuyor. İşe yapay zeka ajanları da katılınca kimin ne yaptığını ve ne kadar emek harcandığını görmek zorlaşıyor.",
+        "problem": "Ekipler planlamayı, görevleri, toplantıları ve raporları ayrı araçlarda tutuyor. İşe yapay zekâ ajanları da katılınca kimin ne yaptığını ve ne kadar emek harcandığını görmek zorlaşıyor.",
         "architecture": [
           "Next.js: sayfalar sunucuda hazırlanır, tarayıcıda etkileşim kazanır",
           "Redux: ekranların ortak durumu tek yerde tutulur",
@@ -305,7 +305,7 @@
           "Türkçe ve İngilizce kullanım"
         ],
         "role": "Kıdemli Frontend Developer",
-        "problem": "İzin, mesai ve onay işleri e-posta, kağıt ve Excel arasında dağılıyor. Talepler bekliyor, çalışan da yönetici de işin hangi aşamada olduğunu göremiyor.",
+        "problem": "İzin, mesai ve onay işleri e-posta, kâğıt ve Excel arasında dağılıyor. Talepler bekliyor, çalışan da yönetici de işin hangi aşamada olduğunu göremiyor.",
         "architecture": [
           "Next.js App Router: sayfalar sunucuda hazırlanır, tarayıcıya daha az kod gider",
           "TanStack Query: sunucudan gelen veriyi önbelleğe alır ve güncel tutar",
@@ -657,7 +657,7 @@
         "tagline": "Kurumsal iletişim portalı",
         "overlay": "Bilgi gizliliği",
         "role": "Frontend Developer",
-        "overview": "Kurumsal İletişim Portali: bir şirketin çalışanlarıyla iletişimi için hazırlanmış, dışarıya kapalı bir iç site. Müşteri gizliliği nedeniyle ayrıntıları paylaşılmıyor.",
+        "overview": "Kurumsal İletişim Portalı: bir şirketin çalışanlarıyla iletişimi için hazırlanmış, dışarıya kapalı bir iç site. Müşteri gizliliği nedeniyle ayrıntıları paylaşılmıyor.",
         "workedOn": [
           "Kurum içi iletişim sayfaları"
         ],
@@ -1107,7 +1107,7 @@
         ]
       },
       {
-        "title": "Yapay zeka",
+        "title": "Yapay zekâ",
         "items": [
           "Cursor",
           "Gemini",
@@ -1123,7 +1123,7 @@
     "photoAlt": "Furkan Kılıçer’in portre fotoğrafı",
     "paragraphs": [
       "6 yıllık deneyime sahip bir Senior Frontend Developer’ım. Kartega’da fintech, pazaryeri ve kurumsal platformlar geliştiriyorum; 30’dan fazla projede görev aldım.",
-      "Ağırlıklı olarak React, Next.js ve TypeScript kullanıyorum. Bootstrap ve .NET Core ile de projeler geliştirdim, yapay zeka entegrasyonları yaptım. Yeniliklere açığım.",
+      "Ağırlıklı olarak React, Next.js ve TypeScript kullanıyorum. Bootstrap ve .NET Core ile de projeler geliştirdim, yapay zekâ entegrasyonları yaptım. Yeniliklere açığım.",
       "Bir ekranı Figma’dan yayına kadar götürüyor, ortak parçaları tekrar kullanılabilir bileşenlere dönüştürüyorum. Yüksek trafikli platformlarda Core Web Vitals metriklerini %40 iyileştirdim."
     ],
     "contact": {
@@ -1189,7 +1189,7 @@
         },
         {
           "question": "Hangi teknolojilerle çalışıyor?",
-          "answer": "Ağırlıklı olarak React, Next.js ve TypeScript. Durum yönetiminde Redux Toolkit ve Context API, veri tarafında Axios ve TanStack Query, arayüzde Tailwind, Ant Design ve Ophelia tasarım sistemi, testte React Testing Library ve Playwright, micro-frontend yapılarda Webpack 5 Module Federation kullanıyor. Bootstrap ve .NET Core ile de çalıştı. Yapay zeka entegrasyonları da yaptı."
+          "answer": "Ağırlıklı olarak React, Next.js ve TypeScript. Durum yönetiminde Redux Toolkit ve Context API, veri tarafında Axios ve TanStack Query, arayüzde Tailwind, Ant Design ve Ophelia tasarım sistemi, testte React Testing Library ve Playwright, micro-frontend yapılarda Webpack 5 Module Federation kullanıyor. Bootstrap ve .NET Core ile de çalıştı. Yapay zekâ entegrasyonları da yaptı."
         },
         {
           "question": "Micro-frontend deneyimi var mı?",
@@ -1197,7 +1197,7 @@
         },
         {
           "question": "Hangi projelerde çalıştı?",
-          "answer": "Kartega’da 30’dan fazla projede görev aldı. Laviya, Ahenka, Lidio, Paynet, Azerlotereya, BEK Marketplace, GAİN, Hyundai, Kemer Country ve THY Opet bunlardan bazıları. Seçilmiş işlerin ayrıntıları Projeler sayfasında. Bunların dışında Diamond PPF Turkey’nin sitesini ve yönetim panelini sıfırdan tek başına geliştirdi."
+          "answer": "Kartega’da 30’dan fazla projede görev aldı. Laviya, Ahenka, Lidio, Paynet, Azerlotereya, BEK Marketplace, GAIN, Hyundai, Kemer Country ve THY Opet bunlardan bazıları. Seçilmiş işlerin ayrıntıları Projeler sayfasında. Bunların dışında Diamond PPF Turkey’nin sitesini ve yönetim panelini sıfırdan tek başına geliştirdi."
         },
         {
           "question": "Furkan Kılıçer ile nasıl iletişime geçilir?",
@@ -1207,10 +1207,19 @@
     }
   },
   "notFound": {
+    "metaTitle": "Sayfa bulunamadı · Furkan Kılıçer",
     "code": "404",
     "title": "Bu patika henüz biçilmedi.",
     "summary": "Aradığın sayfa burada yok. Bir oyuncağa tıkla, seni doğru yere götürsün.",
     "home": "Ana sayfaya dön"
+  },
+  "error": {
+    "title": "Sayfa yüklenemedi.",
+    "summary": "Beklenmeyen bir sorun oluştu. Yeniden deneyebilir veya ana sayfaya dönebilirsin.",
+    "siteTitle": "Site yüklenemedi.",
+    "siteSummary": "Beklenmeyen bir hata oluştu. Yeniden dene.",
+    "retry": "Tekrar dene",
+    "home": "Ana sayfa"
   },
   "a11y": {
     "toggleTheme": "Temayı değiştir",

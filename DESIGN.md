@@ -33,6 +33,7 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 | Swap | Old page fades, new content rises | 160 ms, from 90 ms |
 | Close | Same path back | same |
 | Theme | New theme opens as a circle from its button | 700 ms ease-in-out |
+| Language | The mark slides to the chosen language | 200 ms ease-out |
 
 Reduced motion: no pan, no wind, no theme circle, content only fades.
 
@@ -81,7 +82,7 @@ The same lawn with 404 mown into it (`NotFoundPage.tsx`, `lost` in `Lawn.tsx`). 
 
 ## Search
 
-- Turkish is `/`, English is `/en`. The language button changes the address without loading anything; At `/` a visitor gets the language chosen before, or else the browser's: Turkish browsers stay, all others go to `/en`. Search engines are left where they are, so both addresses stay in their results. `/en` is always English.
+- Turkish is `/`, English is `/en`. The language switch (TR and EN side by side, the chosen one marked) changes the address without loading anything. At `/` a visitor gets the language chosen before, or else the browser's: Turkish browsers stay, all others go to `/en`. Search engines are left where they are, so both addresses stay in their results. `/en` is always English.
 - Titles and descriptions are `meta` in the locales; the rest of the metadata and the structured data are in `src/lib/seo.ts`.
 - The questions on the Contact page (`contact.faq` in the locales) are also the FAQ structured data. Keep them true: search and AI assistants quote them.
 - `/llms.txt` is the site as plain text for language models, made from the English locale.

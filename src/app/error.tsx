@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { useI18n } from "@/i18n/LanguageProvider";
 
 export default function ErrorPage({
   error,
@@ -10,6 +11,8 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t, locale } = useI18n();
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -18,10 +21,10 @@ export default function ErrorPage({
     <main className="gutter flex min-h-dvh items-center">
       <div className="py-16">
         <h1 className="heading max-w-3xl">
-          Sayfa yüklenemedi.
+          {t.error.title}
         </h1>
         <p className="mt-5 max-w-lg text-base leading-7 text-dim sm:text-lg">
-          Beklenmeyen bir sorun oluştu. Yeniden deneyebilir veya ana sayfaya dönebilirsiniz.
+          {t.error.summary}
         </p>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
@@ -29,13 +32,13 @@ export default function ErrorPage({
             onClick={reset}
             className="button justify-center bg-host text-white"
           >
-            Tekrar dene
+            {t.error.retry}
           </button>
           <Link
-            href="/"
+            href={locale === "en" ? "/en" : "/"}
             className="button justify-center bg-ink text-ground"
           >
-            Ana sayfa
+            {t.error.home}
           </Link>
         </div>
       </div>
