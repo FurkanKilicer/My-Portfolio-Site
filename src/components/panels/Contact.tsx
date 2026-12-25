@@ -85,7 +85,7 @@ export function Contact({ open }: { open: boolean }) {
                 className="letter-name"
               />
             </p>
-            <button type="submit" className="button rounded-full bg-host text-white">
+            <button type="submit" className="button key is-host">
               {c.letter.send}
             </button>
           </div>
@@ -106,7 +106,7 @@ export function Contact({ open }: { open: boolean }) {
                   </span>
                 </a>
                 {way.mark === "mail" ? (
-                  <button type="button" onClick={copy} className="way-copy">
+                  <button type="button" onClick={copy} className="key touch way-copy">
                     <span aria-live="polite">{copied ? c.copied : c.copy}</span>
                   </button>
                 ) : null}

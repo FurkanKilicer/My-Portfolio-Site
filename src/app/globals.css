@@ -104,14 +104,52 @@ body {
     align-items: center;
     padding-inline: 1.25rem;
     font-weight: 650;
-    transition: transform 160ms var(--ease-out);
   }
 
   .press {
     transition: transform 160ms var(--ease-out);
   }
 
-  .button:active,
+  /* Moulded from the same plastic as the toys: a lit face on a thick edge, which goes down when pressed.
+     Moves with `translate`, because the scene places the names on the lawn with `transform`. */
+  .key {
+    --face: #fff;
+    --side: color-mix(in oklab, var(--face), #0b2a1c 30%);
+    border-radius: 0.8rem;
+    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 60%) var(--face);
+    color: #101418;
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.35),
+      0 3px 0 var(--side),
+      0 9px 14px -4px rgb(8 20 14 / 0.5);
+    transition:
+      translate 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out),
+      background-color 180ms ease;
+  }
+  /* A squircle looks sharper than a circle of the same radius */
+  @supports (corner-shape: squircle) {
+    .key {
+      border-radius: 1.4rem;
+      corner-shape: squircle;
+    }
+  }
+  .key:active {
+    translate: 0 2px;
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.35),
+      0 1px 0 var(--side),
+      0 3px 6px -2px rgb(8 20 14 / 0.5);
+  }
+  .key.is-host {
+    --face: var(--host);
+    color: #fff;
+  }
+  .key.is-ink {
+    --face: var(--ink);
+    color: var(--ground);
+  }
+
   .press:active {
     transform: scale(0.97);
   }
@@ -127,13 +165,27 @@ body {
   left: var(--mx);
   top: var(--my);
   transform: translate(-50%, -50%);
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #101418;
+  padding: 0.3rem 0.7rem;
   font-size: clamp(0.72rem, 3.4vw, 0.8125rem);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* Points at its toy */
+.lawn-label::before {
+  position: absolute;
+  left: 50%;
+  top: -0.25rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-radius: 0.15rem 0 0;
+  /* Only the half that sticks out */
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: var(--face);
+  transition: background-color 180ms ease;
+  content: "";
 }
 
 /* Names come with their toys. If those take too long, or scripts never run, the names come alone. */
@@ -188,7 +240,7 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   .lawn-label:hover {
-    background: var(--cart);
+    --face: var(--cart);
   }
 }
 
@@ -228,7 +280,7 @@ body {
 
 /* The toy under the pointer, and the page that is open */
 .lawn-label:is(.is-hot, [aria-current="page"]) {
-  background: var(--cart);
+  --face: var(--cart);
 }
 
 /* ---------- The world: the lawn, and a page on each side of it ---------- */
@@ -383,14 +435,10 @@ body {
   display: flex;
   height: 2.25rem;
   align-items: center;
-  border-radius: 999px;
-  background: var(--ink);
   padding-inline: 0.625rem;
-  color: var(--ground);
   font-size: 0.875rem;
   font-weight: 700;
   pointer-events: auto;
-  box-shadow: 0 8px 20px -6px rgb(8 10 14 / 0.5);
 }
 .hint-words {
   max-width: 10rem;
@@ -461,11 +509,18 @@ body {
   /* A round piece of the lawn */
   background: radial-gradient(circle at 35% 25%, #6db748, #2f9457 60%, #1f7a49);
   color: #ecf8b8;
-  box-shadow: 0 4px 12px -4px rgb(8 40 24 / 0.55);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.3),
+    0 3px 0 #14573a,
+    0 9px 14px -4px rgb(8 40 24 / 0.55);
 }
 html.dark .room-back {
   background: radial-gradient(circle at 35% 25%, #2f8a74, #1f6a58 60%, #114a4d);
   color: #a4f0c6;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.2),
+    0 3px 0 #0a3034,
+    0 9px 14px -4px rgb(0 0 0 / 0.55);
 }
 /* Says where the tuft leads, beside it */
 .room-tip {
@@ -2047,12 +2102,17 @@ button.tool[aria-pressed="true"] .tool-top {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
+/* Below the address, in line with it: beside it there is no room in two columns */
+.way:has(+ .way-copy) {
+  flex-basis: 100%;
+}
 .way-copy {
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   flex: none;
+  margin: 0.5rem 0 0.25rem 4.1rem;
+  padding-inline: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
 }
 @media (hover: hover) and (pointer: fine) {
   .way:hover .tool-top {
@@ -2342,13 +2402,6 @@ button.tool[aria-pressed="true"] .tool-top {
 .work-next svg {
   transition: transform 200ms var(--ease-out);
 }
-.work-all {
-  padding-block: 0.75rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
-}
 @media (min-width: 48rem) {
   .room-body .xp-role {
     font-size: clamp(2rem, 4.4vw, 4rem);
@@ -2486,6 +2539,8 @@ button.tool[aria-pressed="true"] .tool-top {
 .lawn-label {
   transition:
     opacity 180ms ease,
+    translate 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
     background-color 180ms ease;
 }
 .world[data-side] .lawn-label:not(.is-hot, :focus-visible, [aria-current]) {
@@ -2547,7 +2602,9 @@ button.tool[aria-pressed="true"] .tool-top {
     animation-name: fade !important;
     animation-delay: 0s !important;
   }
-  .button:active,
+  .key:active {
+    translate: none;
+  }
   .press:active,
   .work.is-hot :is(.laptop, .phone),
   .sleeve.is-hot {

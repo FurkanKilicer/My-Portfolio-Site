@@ -41,6 +41,10 @@ Reduced motion: no pan, no wind, no theme circle, content only fades.
 
 Archivo, one variable family; its width axis makes headings wide. The file (`src/app/fonts/archivo.woff2`, 44 KB) holds only ASCII, the letters of Turkish, â î û é, and common punctuation. For other letters make it again from Google's `Archivo[wdth,wght].ttf` with the npm package `subset-font`: `wght` 400-850, `wdth` 100-125, target `woff2`. Architecture parts keep their colours everywhere (host blue, catalog orange, cart yellow, dashboard green). Dark theme is night on the lawn, with fireflies. The theme follows the system live; the button overrides it for the current tab until the system changes.
 
+## Buttons
+
+Everything to press is a key of the same plastic as the toys (`.key` in `globals.css`): a lit face on a thick edge, which goes down when pressed. `--face` is its colour and the edge follows from it: white by default, `is-host` for the main action of a page, `is-ink` for the scroll button. The names on the lawn have a tip that points at their toy.
+
 ## Grass
 
 All of it is in the shaders at the top of `lawn/scene.ts`. Blades grow in patches that lean the same way and share a tint (`patchAt`); wind crosses in long waves that bend the blades and light their tips together (`windAt`). Letters are mown, with a shadow along their edge (`mownAt`), and blades that would fall over a letter are kept short. Colours, each as day and night: `uRoot`, `uCool`, `uWarm`, `uTip`, `uMown`.

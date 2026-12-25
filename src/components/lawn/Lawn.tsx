@@ -122,7 +122,7 @@ export function Lawn({ side, current, lost }: { side: Side | null; current: stri
             href={`${lost ?? ""}#${id}`}
             draggable={false}
             aria-current={id === current ? "page" : undefined}
-            className={`lawn-label ${ready ? "is-pinned" : plain ? "" : "is-waiting"}`}
+            className={`key lawn-label ${ready ? "is-pinned" : plain ? "" : "is-waiting"}`}
             style={
               {
                 "--x": `${desktop[0] * 100}%`,
@@ -138,7 +138,7 @@ export function Lawn({ side, current, lost }: { side: Side | null; current: stri
       </nav>
 
       {lost ? (
-        <a href={lost} className="press absolute left-3 top-3 flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-black sm:left-5 sm:top-4 md:h-9 [@media(min-width:640px)_and_(max-height:480px)]:left-[24%]">
+        <a href={lost} className="key absolute left-3 top-3 flex h-11 items-center gap-2 px-4 text-sm font-bold sm:left-5 sm:top-4 md:h-9 [@media(min-width:640px)_and_(max-height:480px)]:left-[24%]">
           <IconArrowRight className="h-4 w-4 rotate-180" />
           {t.notFound.home}
         </a>

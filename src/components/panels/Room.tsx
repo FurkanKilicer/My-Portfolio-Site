@@ -121,7 +121,7 @@ export function Room({
         {children}
       </section>
       <div data-at={side} className={`room-hint ${open && more ? "is-open" : ""}`}>
-        <button type="button" aria-label={hint} data-to={way} onClick={goOn} className={`press touch ${moved ? "is-short" : ""}`}>
+        <button type="button" aria-label={hint} data-to={way} onClick={goOn} className={`key is-ink touch ${moved ? "is-short" : ""}`}>
           <span className="hint-words">{hint}</span>
           <IconArrowRight className="h-4 w-4" />
         </button>

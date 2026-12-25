@@ -150,7 +150,7 @@ export function Project({ item }: { item: Item }) {
           <p className="xp-lead mt-4">{item.tagline}</p>
         </div>
         {"url" in item && item.url ? (
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="button gap-1 rounded-full bg-host text-white">
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="button key is-host gap-1">
             {p.visitSiteCta}
             <IconArrowUpRight className="h-4 w-4" />
           </a>
@@ -216,7 +216,7 @@ export function Project({ item }: { item: Item }) {
             {next.name} <IconArrowRight className="inline h-[0.6em] w-[0.6em]" />
           </b>
         </a>
-        <a href="#projects" className="work-all">
+        <a href="#projects" className="button key">
           {p.title}
         </a>
       </nav>

@@ -30,13 +30,13 @@ export default function ErrorPage({
           <button
             type="button"
             onClick={reset}
-            className="button justify-center bg-host text-white"
+            className="button key is-host justify-center"
           >
             {t.error.retry}
           </button>
           <Link
             href={locale === "en" ? "/en" : "/"}
-            className="button justify-center bg-ink text-ground"
+            className="button key is-ink justify-center"
           >
             {t.error.home}
           </Link>

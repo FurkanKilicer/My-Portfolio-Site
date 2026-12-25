@@ -17,10 +17,10 @@ export function Header() {
 
   return (
     <header className="site-header absolute right-5 top-3 z-10 flex gap-2 md:top-5">
-      <div role="group" aria-label={t.a11y.language} className="relative flex h-9 rounded-full bg-white text-sm font-bold">
+      <div role="group" aria-label={t.a11y.language} className="key relative flex h-9 text-sm font-bold">
         <span
           aria-hidden
-          className={`absolute inset-y-1 left-1 w-9 rounded-full bg-black transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none ${locale === "en" ? "translate-x-9" : ""}`}
+          className={`absolute inset-y-1 left-1 w-9 rounded-[0.6rem] bg-black supports-[corner-shape:squircle]:rounded-[1.1rem] supports-[corner-shape:squircle]:[corner-shape:squircle] transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none ${locale === "en" ? "translate-x-9" : ""}`}
         />
         {/* Real links, so search engines find the other language too */}
         {LANGUAGES.map(({ id, href, name }) => (
@@ -36,7 +36,7 @@ export function Header() {
               e.preventDefault();
               setLocale(id);
             }}
-            className={`relative grid w-10 place-items-center rounded-full transition-colors duration-200 after:absolute after:-inset-y-1 after:inset-x-0 first-of-type:pl-1 last-of-type:pr-1 ${id === locale ? "text-white" : "text-black/65 hover:text-black"}`}
+            className={`relative grid w-10 place-items-center rounded-[0.6rem] transition-colors duration-200 after:absolute after:-inset-y-1 after:inset-x-0 first-of-type:pl-1 last-of-type:pr-1 ${id === locale ? "text-white" : "text-black/65 hover:text-black"}`}
           >
             {id.toUpperCase()}
           </a>
@@ -46,7 +46,7 @@ export function Header() {
         type="button"
         onClick={toggleTheme}
         data-theme-toggle
-        className="press touch grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 text-black"
+        className="key touch grid h-9 min-w-9 place-items-center px-2"
         aria-label={t.a11y.toggleTheme}
       >
         {theme === "dark" ? <IconSun className="h-4.5 w-4.5" /> : <IconMoon className="h-4.5 w-4.5" />}
