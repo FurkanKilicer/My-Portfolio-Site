@@ -1139,7 +1139,7 @@ html.dark .room-back {
   letter-spacing: -0.045em;
   line-height: 0.92;
 }
-/* Holographic sticker and the sheen over the whole card: both slide with --shine */
+/* Sticker in the strap's blue and the sheen over the whole card: both slide with --shine */
 .badge-seal {
   position: absolute;
   right: 18px;
@@ -1152,15 +1152,13 @@ html.dark .room-back {
   border-radius: 50%;
   background: conic-gradient(
     from calc(var(--shine, 0) * 260deg),
-    #ffd36b,
-    #ff8f7a,
-    #d98bff,
-    #7fb0ff,
-    #7df0d0,
-    #e3f59a,
-    #ffd36b
+    var(--host),
+    #5c6cff,
+    var(--host),
+    #5c6cff,
+    var(--host)
   );
-  color: rgb(16 20 24 / 0.8);
+  color: #fff;
   font-size: 17px;
   font-weight: 850;
   letter-spacing: -0.04em;
@@ -1173,9 +1171,9 @@ html.dark .room-back {
   background: linear-gradient(
     115deg,
     transparent 42%,
-    rgb(125 240 208 / 0.3) 46%,
+    rgb(255 255 255 / 0.25) 46%,
     rgb(255 255 255 / 0.5) 50%,
-    rgb(217 139 255 / 0.3) 54%,
+    rgb(255 255 255 / 0.25) 54%,
     transparent 58%
   );
   background-size: 300% 100%;
