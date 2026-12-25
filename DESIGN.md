@@ -41,13 +41,41 @@ Reduced motion: no pan, no wind, no theme circle, content only fades.
 
 Archivo, one variable family; its width axis makes headings wide. The file (`src/app/fonts/archivo.woff2`, 44 KB) holds only ASCII, the letters of Turkish, â î û é, and common punctuation. For other letters make it again from Google's `Archivo[wdth,wght].ttf` with the npm package `subset-font`: `wght` 400-850, `wdth` 100-125, target `woff2`. Architecture parts keep their colours everywhere (host blue, catalog orange, cart yellow, dashboard green). Dark theme is night on the lawn, with fireflies. The theme follows the system live; the button overrides it for the current tab until the system changes.
 
+The values live at the top of `src/app/globals.css`; change them there first, then here.
+
+| Token | For | Day | Night |
+| --- | --- | --- | --- |
+| `--host` | host blue, main actions | `#2b3fff` | same |
+| `--host-text` | host blue as text | `#2b3fff` | `#8b97ff` |
+| `--catalog` | catalog orange | `#ff5a36` | same |
+| `--cart` | cart yellow, hover | `#ffc21a` | same |
+| `--dashboard` | dashboard green | `#00b383` | same |
+| `--shared` | shared grey | `#4a5661` | same |
+| `--ground` | page background | `#e6eae5` | `#11171c` |
+| `--card` | cards | `#f6f8f4` | `#1c242a` |
+| `--ink` | text | `#101418` | `#eef1ec` |
+| `--dim` | quieter text | `#4d565c` | `#a3adb3` |
+| `--tool-ink` | tool logos in black or white | `#2a3238` | `#e4e9e6` |
+| `--lawn` | grass drawn in CSS | `#4e9853` | `#225853` |
+| `--mown` | mown letters | `#ecf8b8` | `#a4f0c6` |
+
+Two colours have no token and are written where they are used: pink `#ff8fc0`, and `#3f51ff`, a lighter host blue for Projects and Expertise. `--line` and the `--glass` colours are see-through, so they are `rgb()` values in the same file.
+
 ## Buttons
 
 Everything to press is a key of the same plastic as the toys (`.key` in `globals.css`): a lit face on a thick edge, which goes down when pressed. `--face` is its colour and the edge follows from it: white by default, `is-host` for the main action of a page, `is-ink` for the scroll button. The names on the lawn have a tip that points at their toy.
 
 ## Grass
 
-All of it is in the shaders at the top of `lawn/scene.ts`. Blades grow in patches that lean the same way and share a tint (`patchAt`); wind crosses in long waves that bend the blades and light their tips together (`windAt`). Letters are mown, with a shadow along their edge (`mownAt`), and blades that would fall over a letter are kept short. Colours, each as day and night: `uRoot`, `uCool`, `uWarm`, `uTip`, `uMown`.
+All of it is in the shaders at the top of `lawn/scene.ts`. Blades grow in patches that lean the same way and share a tint (`patchAt`); wind crosses in long waves that bend the blades and light their tips together (`windAt`). Letters are mown, with a shadow along their edge (`mownAt`), and blades that would fall over a letter are kept short. Colours, set in the same file:
+
+| Colour | Day | Night |
+| --- | --- | --- |
+| `uRoot` | `#15593b` | `#071c22` |
+| `uCool` | `#2f9457` | `#114a4d` |
+| `uWarm` | `#6db748` | `#1f6a58` |
+| `uTip` | `#d3ec8c` | `#7fd6bb` |
+| `uMown` | `#ecf8b8` | `#a4f0c6` |
 
 A version with a design canvas instead of grass is on the local branch `yedek/tuval-surumu`; the lawn before this grass is on `yedek/cimenli-surum`.
 
