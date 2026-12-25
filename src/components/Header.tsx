@@ -13,7 +13,7 @@ const LANGUAGES: { id: Locale; href: string; name: string }[] = [
 /** Floats over the lawn; navigation is the objects themselves. */
 export function Header() {
   const { t, locale, setLocale } = useI18n();
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
 
   return (
     <header className="site-header absolute right-5 top-3 z-10 flex gap-2 md:top-5">
@@ -49,7 +49,9 @@ export function Header() {
         className="key touch grid h-9 min-w-9 place-items-center px-1.5"
         aria-label={t.a11y.toggleTheme}
       >
-        {theme === "dark" ? <IconSun className="h-5.5 w-5.5" /> : <IconMoon className="h-5.5 w-5.5" />}
+        {/* Chosen by the class on <html>, which is there before the first paint; the script comes later */}
+        <IconSun className="hidden h-5.5 w-5.5 [html.dark_&]:block" />
+        <IconMoon className="h-5.5 w-5.5 [html.dark_&]:hidden" />
       </button>
     </header>
   );
