@@ -44,17 +44,7 @@ html.dark {
 }
 
 @theme inline {
-  --color-ground: var(--ground);
-  --color-ink: var(--ink);
   --color-dim: var(--dim);
-  --color-line: var(--line);
-  --color-host: var(--host);
-  --color-host-text: var(--host-text);
-  --color-catalog: var(--catalog);
-  --color-cart: var(--cart);
-  --color-dashboard: var(--dashboard);
-  --color-shared: var(--shared);
-  --color-lawn: var(--lawn);
   --color-mown: var(--mown);
   --font-sans: var(--font-archivo), system-ui, sans-serif;
 }

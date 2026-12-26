@@ -39,6 +39,7 @@ export const TOOLS: Record<string, { mark: string; colour: string; stack?: strin
   "React Testing Library": { mark: "react", colour: "#e33332" },
   Playwright: { mark: "frame", colour: "#2ead33" },
   ".NET Core": { mark: "dotnet", colour: "#7a5cf0" },
+  "Claude Code": { mark: "claudecode", colour: "#d97757" },
   Cursor: { mark: "cursor", colour: "ink" },
   Gemini: { mark: "googlegemini", colour: "#7f8cf5" },
   Lovable: { mark: "lovable", colour: "#ff5f7a" },
@@ -55,5 +56,4 @@ export const TOOLS: Record<string, { mark: string; colour: string; stack?: strin
   "ASP.Net": { mark: "dotnet", colour: "#7a5cf0" },
   jQuery: { mark: "jquery", colour: "#1f8fd6" },
   AngularJS: { mark: "angular", colour: "#e23237" },
-  Ophelia: { mark: "parts", colour: "#ff8fc0" },
 };

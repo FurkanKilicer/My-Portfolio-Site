@@ -1107,6 +1107,7 @@
       {
         "title": "Yapay zekâ",
         "items": [
+          "Claude Code",
           "Cursor",
           "Gemini",
           "Lovable",
