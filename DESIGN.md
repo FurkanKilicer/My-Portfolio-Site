@@ -24,7 +24,7 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 
 | Moment | What moves | Timing |
 | --- | --- | --- |
-| First look | A photo of the lawn (`public/lawn/`) until the 3D is there. Its first frame is the same picture, blade by blade; then the wind gets up, the name is mown and the toys pop up one by one. After any change to the grass, make the photos again: `node scripts/lawn-still.mjs` | 1.3 s (`CUT`, `POP` in `scene.ts`) |
+| First look | The name wipes in from left to right, at once, 800 ms. A photo of the lawn (`public/lawn/`) until the 3D is there. Its first frame is the same picture, blade by blade; then the wind gets up, the name is mown and the toys pop up one by one. After any change to the grass, make the photos again: `node scripts/lawn-still.mjs` | 1.3 s (`CUT`, `POP` in `scene.ts`) |
 | Hover a toy | It hops and its label turns yellow; the name in the grass stays | at once |
 | Open | The world pans (`.world`, one transform) | 950 ms ease-in-out |
 | | Toys move into the strip | tied to the pan, same start and end |
@@ -32,7 +32,7 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 | Featured projects, About | Their panels open in turn while the page scrolls past; moving the pointer onto one, or keyboard focus, opens that one | 450 ms each |
 | Swap | Old page fades, new content rises | 160 ms, from 90 ms |
 | Close | Same path back | same |
-| Contact | The mail comes out of the mailbox, 80 ms apart | 700 ms ease-out, from 700 ms |
+| Contact | The mail comes out of the mailbox, 80 ms apart | 700 ms ease-out, from 700 ms; on a swap 450 ms, from 90 ms |
 | Theme | New theme opens as a circle from its button | 700 ms ease-in-out |
 | Language | The mark slides to the chosen language | 200 ms ease-out |
 
