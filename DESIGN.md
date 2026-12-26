@@ -25,7 +25,7 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 | Moment | What moves | Timing |
 | --- | --- | --- |
 | First look | The name wipes in from left to right, at once, 800 ms. A photo of the lawn (`public/lawn/`) until the 3D is there. Its first frame is the same picture, blade by blade; then the wind gets up, the name is mown and the toys pop up one by one. After any change to the grass, make the photos again: `node scripts/lawn-still.mjs` | 1.3 s (`CUT`, `POP` in `scene.ts`) |
-| Hover a toy | It hops and its label turns yellow; the name in the grass stays | at once |
+| Hover a toy | It hops and its label turns yellow (that of the open page is blue and stays so); the name in the grass stays | at once |
 | Open | The world pans (`.world`, one transform) | 950 ms ease-in-out |
 | | Toys move into the strip | tied to the pan, same start and end |
 | | Page content rises 20 px, 50 ms apart, at most 5 steps | from 600 ms |

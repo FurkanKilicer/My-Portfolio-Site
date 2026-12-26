@@ -269,9 +269,13 @@ body {
   }
 }
 
-/* The toy under the pointer, and the page that is open */
-.lawn-label:is(.is-hot, [aria-current="page"]) {
+/* The toy under the pointer is yellow, the page that is open blue */
+.lawn-label.is-hot {
   --face: var(--cart);
+}
+.lawn-label[aria-current="page"] {
+  --face: var(--host);
+  color: #fff;
 }
 
 /* ---------- The world: the lawn, and a page on each side of it ---------- */
