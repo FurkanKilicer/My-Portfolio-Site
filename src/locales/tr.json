@@ -6,9 +6,7 @@
   "social": {
     "linkedin": "https://www.linkedin.com/in/furkan-kilicer/",
     "github": "https://github.com/furkan-kilicer",
-    "email": "furkn.klcr@gmail.com",
-    "phone": "+90 534 014 40 53",
-    "phoneHref": "tel:+905340144053"
+    "email": "furkn.klcr@gmail.com"
   },
   "lawn": {
     "scrollRight": "Sağa kaydır",
@@ -1130,8 +1128,7 @@
       "title": "CV ve iletişim",
       "cv": "CV, PDF",
       "open": "Aç",
-      "email": "E-posta",
-      "phone": "Telefon"
+      "email": "E-posta"
     },
     "path": {
       "work": "İş",

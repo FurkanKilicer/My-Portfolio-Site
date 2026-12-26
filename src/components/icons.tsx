@@ -74,25 +74,6 @@ export function IconMoon({ className }: { className?: string }) {
   );
 }
 
-export function IconPhone({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M6.6 4.8h2.2l1.1 2.7-1.4 1.4a12.5 12.5 0 0 0 6.6 6.6l1.4-1.4 2.7 1.1v2.2c0 .7-.6 1.3-1.3 1.3A15.5 15.5 0 0 1 5.3 6.1c0-.7.6-1.3 1.3-1.3Z"
-      />
-    </svg>
-  );
-}
-
 export function IconArrowRight({ className }: { className?: string }) {
   return (
     <svg

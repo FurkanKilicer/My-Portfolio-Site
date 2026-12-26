@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { IconArrowRight, IconArrowUpRight, IconDownload, IconGitHub, IconLinkedIn, IconMail, IconPhone } from "@/components/icons";
+import { IconArrowRight, IconArrowUpRight, IconDownload, IconGitHub, IconLinkedIn, IconMail } from "@/components/icons";
 import { Badge } from "@/components/panels/Badge";
 import { Devices } from "@/components/panels/Devices";
 import { CV_URL, FEATURED, FILMS, LOGOS } from "@/components/panels/about-data";
@@ -40,7 +40,6 @@ function Contact() {
     { name: c.email, value: s.email, href: `mailto:${s.email}`, Icon: IconMail, fill: "var(--catalog)" },
     { name: "LinkedIn", value: "furkan-kilicer", href: s.linkedin, Icon: IconLinkedIn, fill: "var(--host)", on: "#fff" },
     { name: "GitHub", value: "furkan-kilicer", href: s.github, Icon: IconGitHub, fill: "var(--cart)" },
-    { name: c.phone, value: s.phone, href: s.phoneHref, Icon: IconPhone, fill: "var(--dashboard)" },
   ];
   return (
     <section className="room-col about-contact">
@@ -55,7 +54,7 @@ function Contact() {
         <b className="text-lg">{c.cv}</b>
         <span className="ml-auto">{c.open}</span>
       </a>
-      <ul className="grid flex-1 grid-cols-2 gap-3">
+      <ul className="grid flex-1 grid-cols-2 gap-3 [&>li:first-child]:col-span-2">
         {tiles.map(({ name, value, href, Icon, fill, on }) => {
           const external = href.startsWith("https");
           return (
