@@ -735,6 +735,8 @@ html.dark .room-back {
   }
 }
 .tile-cv {
+  /* Reads on the blue that floods it */
+  --on: #fff;
   position: relative;
   display: flex;
   min-height: 4rem;
@@ -808,6 +810,32 @@ html.dark .room-back {
   }
   .flood:hover .tile-arrow {
     transform: translate(3px, -3px);
+  }
+}
+
+.more-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.more-link span {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 200ms ease;
+}
+.more-link svg {
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .more-link:hover span {
+    text-decoration-color: currentColor;
+  }
+  .more-link:hover svg {
+    transform: translateX(0.25rem);
   }
 }
 
@@ -1942,7 +1970,7 @@ button.tool[aria-pressed="true"] .tool-top {
   }
 }
 
-/* ---------- Contact: the mailbox, and a letter to put in it ---------- */
+/* ---------- Contact: the mailbox, and the mail that comes out of it ---------- */
 .mailbox {
   display: block;
   width: 100%;
@@ -1963,63 +1991,89 @@ button.tool[aria-pressed="true"] .tool-top {
   transform: translate(232px, 128px) rotate(98deg);
   transition: transform 500ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.is-waiting .mailbox-flag {
+/* Up while a piece of mail is pointed at */
+.post:has(.mail :focus-visible) .mailbox-flag {
   transform: translate(232px, 128px) rotate(0deg);
-}
-.envelope {
-  animation: post 1000ms var(--ease-in-out) 150ms both;
-}
-@keyframes post {
-  0% {
-    opacity: 0;
-    transform: translate(330px, -30px) rotate(24deg);
-  }
-  15% {
-    opacity: 1;
-  }
-  60% {
-    transform: translate(66px, 40px) rotate(0deg);
-  }
-  100% {
-    transform: translate(66px, 124px) rotate(0deg);
-  }
 }
 .post-desk {
   display: grid;
   gap: 2.5rem;
 }
+.mail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+.mail > li:first-child {
+  grid-column: 1 / -1;
+}
+/* Out of the mailbox, which is above on a phone and to the left from there on */
+.room.is-open .mail > li {
+  animation: delivered 700ms var(--ease-out) 700ms backwards;
+}
+.room.is-open .mail > li:nth-child(2) {
+  animation-delay: 780ms;
+}
+.room.is-open .mail > li:nth-child(3) {
+  animation-delay: 860ms;
+}
+@keyframes delivered {
+  from {
+    opacity: 0;
+    transform: translate(var(--from, 0, -9rem)) rotate(-14deg) scale(0.6);
+  }
+}
 /* Paper stays paper in both themes. */
-.letter {
+.piece {
   position: relative;
-  border-radius: 0.4rem;
-  background: #fbfcf9;
-  padding: 2.4rem 1.4rem 1.25rem;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border-radius: 0.5rem;
   color: #101418;
-  font-size: 1.125rem;
-  color-scheme: light;
-  box-shadow: 0 18px 36px -16px rgb(8 10 14 / 0.5);
+  rotate: var(--tilt);
+  box-shadow: 0 18px 32px -16px rgb(8 10 14 / 0.5);
+  transition:
+    rotate 200ms var(--ease-out),
+    translate 200ms var(--ease-out);
 }
-.letter::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 0.6rem;
-  border-radius: 0.4rem 0.4rem 0 0;
-  background: repeating-linear-gradient(
-    115deg,
-    #ff5a36 0 1.1rem,
-    #fbfcf9 1.1rem 1.8rem,
-    #2b3fff 1.8rem 2.9rem,
-    #fbfcf9 2.9rem 3.6rem
-  );
-  content: "";
+.envelope {
+  --tilt: -1.2deg;
+  /* Air mail: the stripes are the border */
+  border: 0.55rem solid transparent;
+  background:
+    linear-gradient(#fbfcf9, #fbfcf9) padding-box,
+    repeating-linear-gradient(115deg, #ff5a36 0 1.1rem, #fbfcf9 1.1rem 1.8rem, #2b3fff 1.8rem 2.9rem, #fbfcf9 2.9rem 3.6rem) border-box;
+  padding: 7rem 1.1rem 1.1rem;
 }
-.letter :focus-visible {
+.envelope :focus-visible,
+.envelope .piece-link:focus-visible::after {
   outline-color: var(--host);
 }
-.letter-stamp {
+/* The whole envelope is the link; the key lies on top of it. */
+.piece-link:focus-visible {
+  outline: none;
+}
+.piece-link::after {
   position: absolute;
-  right: 1.4rem;
-  top: 1.6rem;
+  inset: 0;
+  content: "";
+}
+.piece-link:focus-visible::after {
+  outline: 3px solid var(--host);
+}
+.envelope-address {
+  display: block;
+  font-size: clamp(1.25rem, 6.1vw, 2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.envelope-stamp {
+  position: absolute;
+  right: 1.1rem;
+  top: 1rem;
   rotate: 4deg;
   border-radius: 1px;
   background: #ffc21a;
@@ -2028,75 +2082,76 @@ button.tool[aria-pressed="true"] .tool-top {
   outline: 5px dotted #fbfcf9;
   outline-offset: -3px;
 }
-.letter-stamp img {
+.envelope-stamp img {
   width: 3.75rem;
   height: 3.75rem;
 }
-.letter-hello {
-  padding-right: 6rem;
-  font-size: 1.6rem;
+.envelope-postmark {
+  position: absolute;
+  right: 4.2rem;
+  top: 1.2rem;
+  width: 9.5rem;
+  rotate: -5deg;
+  color: rgb(43 63 255 / 0.6);
+}
+.envelope-postmark text {
+  fill: currentColor;
+  font-size: 9px;
   font-weight: 750;
-  letter-spacing: -0.02em;
+  text-anchor: middle;
+  dominant-baseline: central;
 }
-.letter-lines {
-  display: block;
-  width: 100%;
-  margin-top: 1.75rem;
-  resize: none;
-  padding-bottom: 2px;
-  background: repeating-linear-gradient(transparent 0 calc(2.1rem - 1px), #cfd6d0 calc(2.1rem - 1px) 2.1rem) local;
-  line-height: 2.1rem;
-}
-.letter ::placeholder {
-  color: #5b646a;
-  opacity: 1;
-}
-.letter-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-.letter-name {
-  display: block;
-  width: 100%;
-  min-width: 10rem;
-  max-width: 18rem;
-  min-height: 2.75rem;
-  border-bottom: 2px solid #101418;
-  font-weight: 750;
-}
-.letter-note {
-  margin-top: 1rem;
-  color: #4d565c;
+.envelope-copy {
+  z-index: 1;
+  align-self: start;
+  min-height: 2.25rem;
+  margin-top: 0.9rem;
+  padding-inline: 0.7rem;
   font-size: 0.875rem;
+  font-weight: 650;
 }
-.ways {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 2rem;
+/* A rubber stamp that lands when the address is copied */
+.envelope-seal {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.1rem;
+  rotate: -9deg;
+  border: 3px solid;
+  border-radius: 0.4rem;
+  padding: 0.1rem 0.6rem;
+  color: #d8391a;
+  font-size: 1.15rem;
+  font-stretch: 118%;
+  font-weight: 800;
+  text-transform: uppercase;
+  opacity: 0;
+  scale: 1.5;
+  transition:
+    opacity 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+  pointer-events: none;
 }
-.ways li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1rem;
+.envelope-seal.is-down {
+  opacity: 1;
+  scale: 1;
 }
-.way {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 1.1rem;
+.postcard {
+  min-height: 10rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
-.way .tool-mark {
-  width: 3rem;
-  flex: none;
+.postcard .tool-mark {
+  width: 2.75rem;
 }
-.way b {
-  font-size: 1.2rem;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
+.postcard.is-linkedin {
+  --tilt: 1.8deg;
+  background: #0a66c2;
+  color: #fff;
+}
+.postcard.is-github {
+  --tilt: -1.6deg;
+  background: #ffc21a;
 }
 .faq {
   grid-column: 1 / -1;
@@ -2122,20 +2177,15 @@ button.tool[aria-pressed="true"] .tool-top {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-/* Below the address, in line with it: beside it there is no room in two columns */
-.way:has(+ .way-copy) {
-  flex-basis: 100%;
-}
-.way-copy {
-  min-height: 2.25rem;
-  flex: none;
-  margin: 0.5rem 0 0.25rem 4.1rem;
-  padding-inline: 0.7rem;
-  font-size: 0.875rem;
-  font-weight: 650;
-}
 @media (hover: hover) and (pointer: fine) {
-  .way:hover .tool-top {
+  .piece:hover {
+    rotate: 0deg;
+    translate: 0 -0.4rem;
+  }
+  .post:has(.piece:hover) .mailbox-flag {
+    transform: translate(232px, 128px) rotate(0deg);
+  }
+  .postcard:hover .tool-top {
     transform: translateY(-1.2px);
   }
 }
@@ -2145,26 +2195,29 @@ button.tool[aria-pressed="true"] .tool-top {
     margin-inline: 0;
   }
   .post-desk {
-    max-width: 44rem;
+    max-width: 62rem;
     align-content: start;
   }
-  .letter {
-    rotate: -0.8deg;
-    padding: 2.6rem 2rem 1.5rem;
-  }
-  .ways {
-    grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+  .mail {
+    --from: -20rem, 5rem;
+    gap: 1.75rem;
   }
 }
-/* The letter and the other ways side by side */
-@media (min-width: 100rem) {
-  .post-desk {
-    max-width: none;
-    grid-template-columns: minmax(0, 38rem) minmax(23rem, 1fr);
-    gap: 3.5rem;
+/* The postcards beside the envelope, one over the other */
+@media (min-width: 80rem) {
+  .mail {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
   }
-  .ways {
-    grid-template-columns: 1fr;
+  .mail > li:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .envelope {
+    justify-content: end;
+    padding: 9rem 1.75rem 1.5rem;
+  }
+  .postcard {
+    min-height: 9rem;
   }
 }
 
@@ -2593,9 +2646,9 @@ button.tool[aria-pressed="true"] .tool-top {
   .badge-turn {
     transition: none;
   }
-  .envelope,
   .room-hint.is-open button svg,
   .room.is-open .trunk,
+  .room.is-open .mail > li,
   .room.is-open .sleeve {
     animation: none;
   }
@@ -2605,6 +2658,9 @@ button.tool[aria-pressed="true"] .tool-top {
   .drawer *,
   .arch-block,
   .mailbox-flag,
+  .piece,
+  .envelope-seal,
+  .more-link svg,
   .hint-words,
   .tool-top,
   .sleeve,

@@ -1163,20 +1163,9 @@
   },
   "contact": {
     "title": "Kıdemli bir frontend geliştiriciye ihtiyaç duyan bir iş mi var?",
-    "summary": "En hızlı yol e-posta. Genelde bir gün içinde dönüş yapıyorum.",
+    "summary": "Yeni bir proje, bir iş birliği ya da kısa bir soru: posta kutum hepsine açık.",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
-    "letter": {
-      "subject": "Siteden mesaj",
-      "greeting": "Merhaba Furkan,",
-      "message": "Mesajın",
-      "placeholder": "Projeni, ekibini veya aklındaki soruyu yaz.",
-      "closing": "Görüşmek üzere,",
-      "name": "Adın",
-      "send": "Postaya ver",
-      "note": "E-posta uygulaman açılır; göndermeden önce son hâlini görürsün.",
-      "sent": "E-posta uygulaman açılıyor. Açılmazsa adresi kopyalayıp yazabilirsin."
-    },
     "faq": {
       "title": "Kısa sorular, kısa cevaplar",
       "items": [

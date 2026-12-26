@@ -2,30 +2,16 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { IconArrowUpRight } from "@/components/icons";
 import { Mark } from "@/components/panels/Mark";
 import { useI18n } from "@/i18n/LanguageProvider";
 
-/** The lawn's mailbox and a letter for it. Posting opens the visitor's own mail app; nothing is sent from here. */
+/** The lawn's mailbox and the mail that comes out of it: an envelope with the address and a postcard for each profile. Nothing is sent from here. */
 export function Contact({ open }: { open: boolean }) {
   const { t } = useI18n();
   const c = t.contact;
   const s = t.social;
-  const [message, setMessage] = useState("");
-  const [name, setName] = useState("");
-  const [posted, setPosted] = useState(0);
   const [copied, setCopied] = useState(false);
-
-  const post = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const subject = [c.letter.subject, name.trim()].filter(Boolean).join(": ");
-    const body = [c.letter.greeting, message.trim(), [c.letter.closing, name.trim()].filter(Boolean).join("\n")].join("\n\n");
-    const href = `mailto:${s.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, "\r\n"))}`;
-    setPosted(posted + 1);
-    // The envelope lands first; on a phone the mailbox has to come back into view for that.
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!calm) e.currentTarget.closest(".room")?.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => window.location.assign(href), calm ? 0 : 1200);
-  };
 
   const copy = async () => {
     try {
@@ -37,78 +23,49 @@ export function Contact({ open }: { open: boolean }) {
     }
   };
 
-  const ways = [
-    { name: t.about.contact.email, value: s.email, href: `mailto:${s.email}`, mark: "mail", colour: "#2f8bf0" },
-    { name: "LinkedIn", value: "furkan-kilicer", href: s.linkedin, mark: "linkedin", colour: "#0a66c2" },
-    { name: "GitHub", value: "furkan-kilicer", href: s.github, mark: "github", colour: "ink" },
+  const cards = [
+    { name: "LinkedIn", value: "furkan-kilicer", href: s.linkedin, mark: "linkedin", colour: "#fff" },
+    { name: "GitHub", value: "furkan-kilicer", href: s.github, mark: "github", colour: "#101418" },
   ];
 
   return (
     <div className="room-row kit post">
       <div className="kit-side">
         <h2 className="xp-title">{c.title}</h2>
-        <Mailbox waiting={message.trim() !== "" || posted > 0} posted={posted} />
+        <Mailbox />
       </div>
       <div className="post-desk">
-        <form onSubmit={post} className="letter">
-          <span aria-hidden className="letter-stamp">
-            {open ? <Image src="/furkan.webp" alt="" width={72} height={72} /> : null}
-          </span>
-          <p className="letter-hello">{c.letter.greeting}</p>
-          <label className="sr-only" htmlFor="letter-message">
-            {c.letter.message}
-          </label>
-          <textarea
-            id="letter-message"
-            required
-            maxLength={1500}
-            rows={5}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={c.letter.placeholder}
-            className="letter-lines"
-          />
-          <div className="letter-foot">
-            <p className="min-w-0 flex-1">
-              {c.letter.closing}
-              <label className="sr-only" htmlFor="letter-name">
-                {c.letter.name}
-              </label>
-              <input
-                id="letter-name"
-                autoComplete="name"
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={c.letter.name}
-                className="letter-name"
-              />
-            </p>
-            <button type="submit" className="button key is-host">
-              {c.letter.send}
-            </button>
-          </div>
-          <p aria-live="polite" className="letter-note">
-            {posted ? c.letter.sent : c.letter.note}
-          </p>
-        </form>
         <div>
           <p className="xp-lead">{c.summary}</p>
-          <ul className="ways">
-            {ways.map((way) => (
-              <li key={way.name}>
-                <a href={way.href} className="way" {...(way.href.startsWith("https") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  <Mark mark={way.mark} colour={way.colour} drawn={open} />
-                  <span className="min-w-0">
-                    <span className="block text-dim">{way.name}</span>
-                    <b>{way.value}</b>
+          <ul className="mail">
+            <li>
+              <div className="piece envelope">
+                <span aria-hidden className="envelope-stamp">
+                  {open ? <Image src="/furkan.webp" alt="" width={72} height={72} /> : null}
+                </span>
+                <Postmark city={t.hero.location.split(",")[0]} />
+                <a href={`mailto:${s.email}`} className="piece-link">
+                  <span className="block text-base">{t.about.contact.email}</span>
+                  <b className="envelope-address">{s.email}</b>
+                </a>
+                <button type="button" onClick={copy} className="key touch envelope-copy">
+                  <span aria-live="polite">{copied ? c.copied : c.copy}</span>
+                </button>
+                <span aria-hidden className={`envelope-seal ${copied ? "is-down" : ""}`}>
+                  {c.copied}
+                </span>
+              </div>
+            </li>
+            {cards.map((card) => (
+              <li key={card.name}>
+                <a href={card.href} target="_blank" rel="noopener noreferrer" className={`piece postcard is-${card.mark}`}>
+                  <Mark mark={card.mark} colour={card.colour} drawn={open} />
+                  <IconArrowUpRight className="absolute right-4 top-4 h-5 w-5" />
+                  <span className="mt-auto">
+                    <b className="block text-xl">{card.name}</b>
+                    {card.value}
                   </span>
                 </a>
-                {way.mark === "mail" ? (
-                  <button type="button" onClick={copy} className="key touch way-copy">
-                    <span aria-live="polite">{copied ? c.copied : c.copy}</span>
-                  </button>
-                ) : null}
               </li>
             ))}
           </ul>
@@ -129,20 +86,30 @@ export function Contact({ open }: { open: boolean }) {
   );
 }
 
-/** The flag goes up when there is something to collect. */
-function Mailbox({ waiting, posted }: { waiting: boolean; posted: number }) {
+function Postmark({ city }: { city: string }) {
   return (
-    <svg aria-hidden viewBox="10 -14 300 350" className={`mailbox ${waiting ? "is-waiting" : ""}`}>
+    <svg aria-hidden viewBox="0 0 150 64" className="envelope-postmark">
+      <g fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="32" cy="32" r="30" />
+        <circle cx="32" cy="32" r="24" strokeWidth="1" />
+        {[14, 26, 38, 50].map((y) => (
+          <path key={y} d={`M66 ${y}q10-7 20 0t20 0t20 0t20 0`} />
+        ))}
+      </g>
+      <text x="32" y="33">{city}</text>
+    </svg>
+  );
+}
+
+function Mailbox() {
+  return (
+    <svg aria-hidden viewBox="10 -14 300 350" className="mailbox">
       <defs>
         <linearGradient id="mailbox-hull" x1="0.3" y1="0" x2="0.75" y2="1">
           <stop offset="0" stopColor="#62abf7" />
           <stop offset="0.45" stopColor="#1f6fcb" />
           <stop offset="1" stopColor="#124a8c" />
         </linearGradient>
-        {/* Below this line the envelope is inside. */}
-        <clipPath id="mailbox-slot">
-          <rect x="-400" y="-500" width="1200" height="620" />
-        </clipPath>
       </defs>
       <path d="M128 226h36v98a8 8 0 0 1-8 8h-20a8 8 0 0 1-8-8z" fill="#f3efe4" />
       <path d="M150 226h14v98a8 8 0 0 1-8 8h-6z" fill="#cfc9ba" />
@@ -159,15 +126,6 @@ function Mailbox({ waiting, posted }: { waiting: boolean; posted: number }) {
         <rect x="-5" y="-88" width="50" height="32" rx="6" fill="#ffc21a" />
         <circle r="8" fill="#0c2f5c" />
       </g>
-      {posted ? (
-        <g clipPath="url(#mailbox-slot)">
-          <g key={posted} className="envelope">
-            <rect width="88" height="58" rx="5" fill="#fbfcf9" />
-            <path d="M3 4l41 30L85 4" fill="none" stroke="#c3c9c4" strokeWidth="3" strokeLinejoin="round" />
-            <circle cx="44" cy="33" r="7" fill="#ff5a36" />
-          </g>
-        </g>
-      ) : null}
     </svg>
   );
 }

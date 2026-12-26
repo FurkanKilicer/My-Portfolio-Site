@@ -32,6 +32,7 @@ The way it navigates is inspired by kiabai.me. The world, objects, code and cont
 | Featured projects, About | Their panels open in turn while the page scrolls past; moving the pointer onto one, or keyboard focus, opens that one | 450 ms each |
 | Swap | Old page fades, new content rises | 160 ms, from 90 ms |
 | Close | Same path back | same |
+| Contact | The mail comes out of the mailbox, 80 ms apart | 700 ms ease-out, from 700 ms |
 | Theme | New theme opens as a circle from its button | 700 ms ease-in-out |
 | Language | The mark slides to the chosen language | 200 ms ease-out |
 
@@ -104,7 +105,7 @@ Projects is the crate from the lawn (`panels/Projects.tsx`) with a sleeve for ev
 
 Architecture is the stack of blocks from the lawn (`panels/Architecture.tsx`): the same six blocks rebuild themselves into the architecture being read. Texts are `architecture.steps` in the locales; where the blocks lie in every step is `PLACES`, in the same order. To add a step, add one to both locales and to `PLACES`. Every step rests on a real project: facts about versions, package counts and layers have to stay true. The last step describes this site; keep it true when the site changes.
 
-Contact is the mailbox from the lawn (`panels/Contact.tsx`) and a letter to write. The flag goes up once there is text; posting drops an envelope in the slot and opens the visitor's own mail app with the letter in it. The site itself sends and stores nothing.
+Contact is the mailbox from the lawn (`panels/Contact.tsx`) and the mail that comes out of it when the page opens: an envelope with the email address, and a postcard each for LinkedIn and GitHub. Pointing at one lifts it and raises the flag; copying the address lands a rubber stamp on the envelope. There is no form on purpose: the site sends and stores nothing, so it needs no privacy notice for messages.
 
 The toys are sculpted by `scripts/toys`: the character in `mascot.mjs` (colours in `COLOURS`, hair in `LOCKS`), the rest in `things.mjs`. Run `node scripts/toys/make.mjs` after a change to rewrite `public/toys.bin` (all six, about 210 KB). Their soft shadows are painted into the colours, and points that flat faces do not need are left out. Each toy is one mesh and they share one material, so all six cost less to draw than the old ones made of loose blocks. Only the eyes are made in the browser (`lawn/toys.ts`), because they follow the pointer.
 
@@ -123,6 +124,7 @@ The same lawn with 404 mown into it (`NotFoundPage.tsx`, `lost` in `Lawn.tsx`). 
 
 - Closed pages are not laid out (`content-visibility: hidden` on `.room`); a page is when it opens, and on a phone only the parts near the screen. A page makes its project pictures on the first visit to it.
 - The lawn sets itself up in small steps with a pause between them (`breathe` in `scene.ts`), so a phone stays responsive. The toys share one material.
+- The photo of the lawn is the largest thing on the first screen, so `HomePage.tsx` preloads the one that fits the theme and width. Its names and widths are also in `globals.css`; change both.
 - Three.js loads after the page, when the browser is idle. Until then, without WebGL, or with data saver on, the same links work on a mown lawn drawn in CSS (background of `.lawn`).
 - Beside a page only the strip in view is drawn (scissor in `render`); drawing all of it made pages stutter. On a computer drawing drops to 30 fps after 5 idle seconds, beside a page after 1.5, and screens above 100 Hz get every other frame. On a phone it drops to 30 fps after 1.5 seconds, and without a touch the wind dies down and drawing stops: after 2 seconds beside a page, after 45 on the lawn itself. Nothing is drawn in a hidden tab. Slow devices get fewer blades of grass.
 - Project pictures load on the first visit to a page that shows them.

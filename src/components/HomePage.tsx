@@ -9,10 +9,22 @@ import { Rooms } from "@/components/panels/Rooms";
 import { PageLocale, useI18n } from "@/i18n/LanguageProvider";
 import type { Locale } from "@/i18n/config";
 
+/** The files and widths of `--lawn-photo` in globals.css, so the browser need not wait for the CSS to find its photo. A theme chosen by hand still gets its own from there. */
+const PHOTOS = ["light", "dark"].flatMap((scheme) => {
+  const name = scheme === "dark" ? "night" : "day";
+  return [
+    { href: `/lawn/${name}-phone.avif`, media: `(prefers-color-scheme: ${scheme}) and (max-width: 47.99rem)` },
+    { href: `/lawn/${name}.avif`, media: `(prefers-color-scheme: ${scheme}) and (min-width: 48rem)` },
+  ];
+});
+
 /** The lawn with a page on each side of it. Opening one pans the whole world, like a camera. */
 export function HomePage({ locale }: { locale: Locale }) {
   return (
     <PageLocale value={locale}>
+      {PHOTOS.map(({ href, media }) => (
+        <link key={href} rel="preload" as="image" type="image/avif" href={href} media={media} fetchPriority="high" />
+      ))}
       <World />
     </PageLocale>
   );

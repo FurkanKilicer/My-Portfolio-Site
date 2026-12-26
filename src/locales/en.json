@@ -1163,20 +1163,9 @@
   },
   "contact": {
     "title": "Building something that needs a senior frontend developer?",
-    "summary": "The quickest way to reach me is email. I usually reply within a day.",
+    "summary": "A new project, a collaboration or a quick question: my mailbox is open to all of them.",
     "copy": "Copy",
     "copied": "Copied",
-    "letter": {
-      "subject": "Message from your site",
-      "greeting": "Hi Furkan,",
-      "message": "Your message",
-      "placeholder": "Tell me about your project, your team or your question.",
-      "closing": "Talk soon,",
-      "name": "Your name",
-      "send": "Post it",
-      "note": "Your mail app opens, so you can check it before it goes.",
-      "sent": "Your mail app is opening. If it does not, copy the address and write from there."
-    },
     "faq": {
       "title": "Short questions, short answers",
       "items": [

@@ -119,8 +119,9 @@ function Path() {
       {list(all.filter((item) => !item.volunteer))}
       <h3 className="about-label mt-5">{p.education}</h3>
       {list([school, ...all.filter((item) => item.volunteer), ...rest])}
-      <a href="#experience" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-        {p.more}
+      <a href="#experience" className="more-link mt-1">
+        <span>{p.more}</span>
+        <IconArrowRight className="h-4 w-4" />
       </a>
     </section>
   );
@@ -197,8 +198,9 @@ function Featured() {
           );
         })}
       </ul>
-      <a href="#projects" className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-        {t.about.personal.allProjects.replace("{count}", String(t.products.items.length))}
+      <a href="#projects" className="more-link mt-5">
+        <span>{t.about.personal.allProjects.replace("{count}", String(t.products.items.length))}</span>
+        <IconArrowRight className="h-4 w-4" />
       </a>
     </section>
   );
