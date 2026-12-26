@@ -1,9 +1,14 @@
+import type { Locale } from "@/i18n/config";
+
 /*
- * The personal part of the About page. The CV is a PLACEHOLDER until it has a real value.
+ * The personal part of the About page.
  */
 
-/** Example: "/furkan-kilicer-cv.pdf". While null, the CV tile says it is coming. */
-export const CV_URL: string | null = null;
+/** The CV in the language of the page. The files are in public/. */
+export const CV_URL: Record<Locale, string> = {
+  tr: "/furkan-kilicer-cv-tr.pdf",
+  en: "/furkan-kilicer-cv-en.pdf",
+};
 
 /** Marks from the official sites, on square tiles, by the first word of the name. Without one, the first letter is shown. */
 export const LOGOS: Record<string, string> = {

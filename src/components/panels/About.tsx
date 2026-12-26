@@ -32,7 +32,7 @@ export function About({ open }: { open: boolean }) {
 }
 
 function Contact() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const s = t.social;
   const c = t.about.contact;
   // The colour that fills a tile under the pointer: that of the shape behind it.
@@ -42,13 +42,6 @@ function Contact() {
     { name: "GitHub", value: "furkan-kilicer", href: s.github, Icon: IconGitHub, fill: "var(--cart)" },
     { name: c.phone, value: s.phone, href: s.phoneHref, Icon: IconPhone, fill: "var(--dashboard)" },
   ];
-  const cv = (
-    <>
-      <IconDownload className="h-6 w-6" />
-      <b className="text-lg">{c.cv}</b>
-      <span className="ml-auto">{CV_URL ? c.open : c.soon}</span>
-    </>
-  );
   return (
     <section className="room-col about-contact">
       <span aria-hidden className="glass-shapes">
@@ -57,13 +50,11 @@ function Contact() {
         <i />
       </span>
       <h3 className="about-label">{c.title}</h3>
-      {CV_URL ? (
-        <a href={CV_URL} target="_blank" rel="noopener noreferrer" className="tile-cv glass press flood">
-          {cv}
-        </a>
-      ) : (
-        <p className="tile-cv glass">{cv}</p>
-      )}
+      <a href={CV_URL[locale]} target="_blank" rel="noopener noreferrer" className="tile-cv glass press flood">
+        <IconDownload className="h-6 w-6" />
+        <b className="text-lg">{c.cv}</b>
+        <span className="ml-auto">{c.open}</span>
+      </a>
       <ul className="grid flex-1 grid-cols-2 gap-3">
         {tiles.map(({ name, value, href, Icon, fill, on }) => {
           const external = href.startsWith("https");
