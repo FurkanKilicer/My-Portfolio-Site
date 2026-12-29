@@ -7,7 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const en = new URL(PATHS.en, getSiteUrl()).href;
   return [tr, en].map((url) => ({
     url,
-    lastModified: new Date(),
-    alternates: { languages: { tr, en, "x-default": tr } },
+    alternates: { languages: { tr, en, "x-default": en } },
   }));
 }

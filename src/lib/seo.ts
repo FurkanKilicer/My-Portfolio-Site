@@ -62,7 +62,7 @@ export function getMetadata(locale: Locale): Metadata {
     },
     alternates: {
       canonical: PATHS[locale],
-      languages: { ...PATHS, "x-default": PATHS.tr },
+      languages: { ...PATHS, "x-default": PATHS.en },
     },
     icons: {
       icon: [
