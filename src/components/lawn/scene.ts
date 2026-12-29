@@ -531,6 +531,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
       position[i * 3 + 1] = 1.2 + Math.random() * 1.5;
       position[i * 3 + 2] = MathUtils.lerp(bounds.top, bounds.bottom, Math.random());
     }
+    flyGeometry.dispose(); // or the old points stay on the GPU after every resize
     flyGeometry.setAttribute("position", new BufferAttribute(position, 3));
     flyGeometry.setAttribute("aSeed", new BufferAttribute(seed, 3));
   };
