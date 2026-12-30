@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { sideOf } from "@/components/lawn/items";
 import { About as AboutPage } from "@/components/panels/About";
 import { Architecture as ArchitecturePage } from "@/components/panels/Architecture";
@@ -19,6 +19,32 @@ const Experience = memo(ExperiencePage);
 const Expertise = memo(ExpertisePage);
 const Projects = memo(ProjectsPage);
 
+const ROOMS = ["about", "projects", "expertise", "experience", "architecture", "contact"];
+
+/**
+ * The browser prepares a page's shadows, glass and pictures when it first draws them, which froze the slide to it.
+ * So every page is drawn once, too faint to see, while the visitor is still looking at the lawn. Not on phones: they open pages flat.
+ */
+function useRehearsal(idle: boolean) {
+  const [room, setRoom] = useState<string>();
+  const next = useRef(0); // in ROOMS
+  useEffect(() => {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (!idle || connection?.saveData || !window.matchMedia("(min-width: 48rem)").matches) return;
+    const step = () => {
+      setRoom(ROOMS[next.current]);
+      if (next.current++ < ROOMS.length) timer = setTimeout(step, 450);
+    };
+    // First the name is mown and the toys come up, or the lawn slides back
+    let timer = setTimeout(step, 4000);
+    return () => {
+      clearTimeout(timer);
+      setRoom(undefined);
+    };
+  }, [idle]);
+  return room;
+}
+
 /** Every page is in the HTML from the start, so search engines can read it. */
 export function Rooms({ current }: { current: string }) {
   const { t } = useI18n();
@@ -30,12 +56,15 @@ export function Rooms({ current }: { current: string }) {
   if (project && lastSlug !== current) setLastSlug(current);
   const shown = project ?? t.products.items.find((item) => item.slug === lastSlug);
 
-  // A page's pictures are only made and fetched once somebody goes there.
+  // A page's pictures are only made and fetched once somebody goes there, or it is rehearsed.
   const [visited, setVisited] = useState<string[]>([]);
-  if (current && !visited.includes(current)) setVisited([...visited, current]);
+  const rehearsal = useRehearsal(!current);
+  const rehearsed = current ? undefined : rehearsal;
+  const drawn = current || rehearsed;
+  if (drawn && !visited.includes(drawn)) setVisited([...visited, drawn]);
 
   const room = (id: string, title: string, children: React.ReactNode) => (
-    <Room open={current === id} side={sideOf(id)} title={title}>
+    <Room open={current === id} rehearsed={rehearsed === id} side={sideOf(id)} title={title}>
       {children}
     </Room>
   );

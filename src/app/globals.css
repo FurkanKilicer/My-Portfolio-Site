@@ -380,6 +380,16 @@ body {
   visibility: visible;
   transition-delay: 0s;
 }
+/* Drawn over the lawn, because the browser does not draw what is off screen; too faint to be seen (Rooms.tsx) */
+.room.is-rehearsed {
+  inset: 0 auto auto 0;
+  z-index: 1;
+  visibility: visible;
+  content-visibility: visible;
+  opacity: 0.004;
+  pointer-events: none;
+  transition: none;
+}
 .world[data-swap] .room:not(.is-open) {
   opacity: 0;
   transition:

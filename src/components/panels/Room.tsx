@@ -9,11 +9,14 @@ import { useI18n } from "@/i18n/LanguageProvider";
 /** A page beside the lawn. It never moves itself: the world around it does. */
 export function Room({
   open,
+  rehearsed,
   side,
   title,
   children,
 }: {
   open: boolean;
+  /** Being drawn ahead of time, unseen */
+  rehearsed?: boolean;
   side: Side;
   title: string;
   children: React.ReactNode;
@@ -111,7 +114,7 @@ export function Room({
 
   return (
     <>
-      <section ref={ref} tabIndex={-1} aria-label={title} data-at={side} data-moved={moved || undefined} className={`room ${open ? "is-open" : ""}`}>
+      <section ref={ref} tabIndex={-1} inert={rehearsed} aria-label={title} data-at={side} data-moved={moved || undefined} className={`room ${open ? "is-open" : rehearsed ? "is-rehearsed" : ""}`}>
         <button type="button" onClick={closePanel} aria-label={t.lawn.close} className="room-back press">
           <IconGrass className="h-8 w-8" />
           <span aria-hidden="true" className="room-tip">
