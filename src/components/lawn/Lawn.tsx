@@ -105,7 +105,10 @@ export function Lawn({ side, current, lost }: { side: Side | null; current: stri
             ))}
           </h1>
         </div>
-        <p className="lawn-text name-in is-second mt-[1.2vh] text-[3.6vw] font-bold md:mt-[2vh] md:text-2xl">
+        {/* Goes with the name, which is grown over beside a page: sliding from one side to the other crosses the lawn */}
+        <p
+          className={`lawn-text name-in is-second mt-[1.2vh] text-[3.6vw] font-bold transition-opacity duration-300 md:mt-[2vh] md:text-2xl ${side ? "opacity-0" : ""}`}
+        >
           {lost ? t.notFound.title : t.hero.role}
         </p>
         {lost ? (
