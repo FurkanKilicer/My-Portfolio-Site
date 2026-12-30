@@ -265,8 +265,9 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
   const opening = openToys(file);
   opening.catch(() => {}); // reported where it is awaited
   await breathe();
+  // No antialias: over thousands of blades it took most of the drawing time. More pixels than the screen has look the same for less (measure).
   // Laptops with two graphics cards may otherwise pick the slow one.
-  const renderer = new WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: "high-performance" });
+  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   await breathe();
   const scene = new Scene();
   const camera = new PerspectiveCamera(28, 1, 1, 100);
@@ -383,7 +384,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
   let hover = -1;
   let drawing = false;
   let slowFrames = 0;
-  let slideFrames: number[] = []; // how long each took, in ms, while a page slides
+  let slideFrames: number[] = []; // how long each took, in ms, while the lawn slides back
   let age = reduce ? Infinity : 0; // seconds since the lawn was first seen
   let pace = 0; // of the wind, 0 to 1
   let trailDirty = false;
@@ -495,9 +496,16 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     const cols = Math.ceil((bounds.right + 1) / spacing) - first;
     const top = Math.floor((bounds.top - 1) / spacing);
     const rows = Math.ceil((bounds.bottom + 2) / spacing) - top;
-    bladeCount = cols * rows;
+    // The camera looks down at a slant, so it sees less of the lawn's width at the bottom: nothing is planted beside that.
+    const cells: number[] = [];
+    for (let row = 0; row < rows; row++) {
+      const depth = ((top + row) * spacing - bounds.top) / (bounds.bottom - bounds.top);
+      const half = MathUtils.lerp(bounds.right, halfBottom, depth) + 1;
+      for (let col = 0; col < cols; col++) if (Math.abs((first + col) * spacing) < half) cells.push(row * cols + col);
+    }
+    bladeCount = cells.length;
     // Shuffled, so lowering the count thins the lawn evenly instead of leaving a bald strip.
-    const order = Uint32Array.from({ length: bladeCount }, (_, i) => i);
+    const order = Uint32Array.from(cells);
     for (let i = bladeCount - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
@@ -544,7 +552,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     if (!w || !h) return false;
     width = w;
     height = h;
-    const ratio = Math.min(window.devicePixelRatio, lowPower ? 1 : 1.5);
+    const ratio = lowPower ? Math.min(window.devicePixelRatio, 1) : Math.min(window.devicePixelRatio * 1.5, 2);
     renderer.setDrawingBufferSize(w, h, ratio);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -769,14 +777,16 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     last = now;
     render(Math.min(elapsed / 1000, 0.04));
 
-    // A slide is over before the count below gets anywhere. The middle one of a few frames shows a slow graphics card,
-    // and is not fooled by the odd long frame of a page that opens for the first time.
-    if (gathering) {
-      if (slideFrames.push(elapsed) < 12) return;
-      const typical = slideFrames.sort((a, b) => a - b)[6];
+    // A slide is over before the count below gets anywhere, so its middle frame tells: the odd long one says nothing about
+    // the graphics card. Only on the way back to the lawn, as a page that opens for the first time is slow on any card.
+    if (gathering && !side) {
+      slideFrames.push(elapsed);
+      return;
+    }
+    if (slideFrames.length) {
+      const typical = slideFrames.sort((a, b) => a - b)[slideFrames.length >> 1];
       slideFrames = [];
       if (typical > 20) blades.geometry.instanceCount = Math.floor(Math.max(bladeCount / 3, blades.geometry.instanceCount * Math.max(0.5, 14 / typical)));
-      return;
     }
 
     // Still slow after a second: thin the lawn, down to a third. Half the frames on purpose is not slow.
