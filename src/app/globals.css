@@ -192,6 +192,8 @@ body {
 .lawn-label.is-pinned {
   left: 0;
   top: 0;
+  /* A layer of its own, or every step of a label repaints the lawn around it while the page slides */
+  will-change: transform;
   /* With its toy: POP in scene.ts */
   animation: label-pop 350ms var(--ease-out) calc(500ms + var(--n, 0) * 90ms) backwards;
 }
