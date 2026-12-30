@@ -265,7 +265,8 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
   const opening = openToys(file);
   opening.catch(() => {}); // reported where it is awaited
   await breathe();
-  const renderer = new WebGLRenderer({ canvas, antialias: !lowPower });
+  // Laptops with two graphics cards may otherwise pick the slow one.
+  const renderer = new WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: "high-performance" });
   await breathe();
   const scene = new Scene();
   const camera = new PerspectiveCamera(28, 1, 1, 100);
@@ -382,6 +383,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
   let hover = -1;
   let drawing = false;
   let slowFrames = 0;
+  let slideFrames: number[] = []; // how long each took, in ms, while a page slides
   let age = reduce ? Infinity : 0; // seconds since the lawn was first seen
   let pace = 0; // of the wind, 0 to 1
   let trailDirty = false;
@@ -767,6 +769,16 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
     last = now;
     render(Math.min(elapsed / 1000, 0.04));
 
+    // A slide is over before the count below gets anywhere. The middle one of a few frames shows a slow graphics card,
+    // and is not fooled by the odd long frame of a page that opens for the first time.
+    if (gathering) {
+      if (slideFrames.push(elapsed) < 12) return;
+      const typical = slideFrames.sort((a, b) => a - b)[6];
+      slideFrames = [];
+      if (typical > 20) blades.geometry.instanceCount = Math.floor(Math.max(bladeCount / 3, blades.geometry.instanceCount * Math.max(0.5, 14 / typical)));
+      return;
+    }
+
     // Still slow after a second: thin the lawn, down to a third. Half the frames on purpose is not slow.
     slowFrames = elapsed > 24 && elapsed < 200 && !calm ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 40 && blades.geometry.instanceCount > bladeCount / 3) {
@@ -940,6 +952,7 @@ export async function createLawn({ canvas, heading, labels, toys: file, onOpen, 
       drawing = false;
       setHover(-1);
       wake();
+      slideFrames = [];
       pan = canvas
         .closest(".world")
         ?.getAnimations()
