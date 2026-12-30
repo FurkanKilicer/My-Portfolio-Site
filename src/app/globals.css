@@ -2634,6 +2634,10 @@ button.tool[aria-pressed="true"] .tool-top {
   opacity: 0;
   pointer-events: none;
 }
+/* Back on the lawn the names wait until the toys have spread out; before that they lie on top of each other. */
+.world[data-back] .lawn-label {
+  transition-delay: 650ms, 0s, 0s, 0s;
+}
 
 @media (hover: hover) and (pointer: fine) {
   .laptop,
@@ -2685,6 +2689,7 @@ button.tool[aria-pressed="true"] .tool-top {
   .world {
     transition: none;
   }
+  .world[data-back] .lawn-label,
   .room {
     transition-delay: 0s;
   }

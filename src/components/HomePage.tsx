@@ -39,9 +39,9 @@ function World() {
   const side = current ? sideOf(current) : null;
 
   // From one page to another on the same side nothing pans, so the pages swap in place.
-  const [trip, setTrip] = useState({ current, side, swap: false });
+  const [trip, setTrip] = useState({ current, side, swap: false, back: false });
   if (trip.current !== current || trip.side !== side) {
-    setTrip({ current, side, swap: side !== null && trip.side === side });
+    setTrip({ current, side, swap: side !== null && trip.side === side, back: side === null });
   }
 
   useEffect(() => {
@@ -68,7 +68,7 @@ function World() {
   return (
     <main id="main-content" lang={locale} className="stage" style={STRIP_SIZES}>
       <Header />
-      <div className="world" data-side={side ?? undefined} data-swap={trip.swap || undefined}>
+      <div className="world" data-side={side ?? undefined} data-swap={trip.swap || undefined} data-back={trip.back || undefined}>
         <Lawn side={side} current={toy} />
         <Rooms current={current} />
       </div>
