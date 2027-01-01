@@ -4,9 +4,9 @@ import { getMetadata } from "@/lib/seo";
 import "./globals.css";
 
 // One small file: ASCII, the Turkish letters and common punctuation, weights 400-850, widths 100-125% (DESIGN.md says how to remake it).
-const archivo = localFont({
-  src: "./fonts/archivo.woff2",
-  variable: "--font-archivo",
+const sansFlex = localFont({
+  src: "./fonts/google-sans-flex.woff2",
+  variable: "--font-sans-flex",
   weight: "400 850",
   declarations: [{ prop: "font-stretch", value: "100% 125%" }],
   display: "swap",
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${archivo.variable} antialiased`}
+      className={`${sansFlex.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>

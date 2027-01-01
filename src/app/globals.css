@@ -46,13 +46,13 @@ html.dark {
 @theme inline {
   --color-dim: var(--dim);
   --color-mown: var(--mown);
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-sans-flex), system-ui, sans-serif;
 }
 
 body {
   background: var(--ground);
   color: var(--ink);
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-sans-flex), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 

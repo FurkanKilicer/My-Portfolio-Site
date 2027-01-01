@@ -40,7 +40,7 @@ Reduced motion: no pan, no wind, no theme circle, content only fades.
 
 ## Colour and type
 
-Archivo, one variable family; its width axis makes headings wide. The file (`src/app/fonts/archivo.woff2`, 44 KB) holds only ASCII, the letters of Turkish, â î û é, and common punctuation. For other letters make it again from Google's `Archivo[wdth,wght].ttf` with the npm package `subset-font`: `wght` 400-850, `wdth` 100-125, target `woff2`. Architecture parts keep their colours everywhere (host blue, catalog orange, cart yellow, dashboard green). Dark theme is night on the lawn, with fireflies. The theme follows the system live; the button overrides it for the current tab until the system changes.
+Google Sans Flex, one variable family with rounded ends; its width axis makes headings wide. The file (`src/app/fonts/google-sans-flex.woff2`, 60 KB) holds only ASCII, the letters of Turkish, â î û é, and common punctuation. For other letters make it again from Google's `GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf` with the npm package `subset-font`: `wght` 400-850, `wdth` 100-125, `ROND` fixed at 100, `opsz` at 24, `slnt` at 0, target `woff2`. Architecture parts keep their colours everywhere (host blue, catalog orange, cart yellow, dashboard green). Dark theme is night on the lawn, with fireflies. The theme follows the system live; the button overrides it for the current tab until the system changes.
 
 The values live at the top of `src/app/globals.css`; change them there first, then here.
 
